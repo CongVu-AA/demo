@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RecruitHub Pro</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ───────── LIGHT THEME TOKENS ───────── */
+    :root {
+      --bg: #f4f6fb;
+      --bg2: #eef1f8;
+      --surface: #ffffff;
+      --surface2: #f9fafd;
+      --surface3: #f0f3fa;
+      --border: #e3e8f4;
+      --border2: #d0d8ee;
+
+      --primary: #0057ff;
+      --primary-light: #e8efff;
+      --primary-dark: #0041cc;
+      --accent: #ff5c3a;
+      --accent-light: #fff0ed;
+      --green: #0bc87a;
+      --green-light: #e6faf2;
+      --purple: #7c3aed;
+      --purple-light: #f3eeff;
+      --orange: #f59e0b;
+      --orange-light: #fffbeb;
+
+      --text: #0f1728;
+      --text2: #4a5578;
+      --text3: #8892b0;
+      --muted: #c2cce6;
+
+      --shadow-sm: 0 1px 4px rgba(15,23,40,.06), 0 2px 8px rgba(15,23,40,.04);
+      --shadow: 0 4px 16px rgba(15,23,40,.08), 0 1px 4px rgba(15,23,40,.04);
+      --shadow-md: 0 8px 32px rgba(15,23,40,.10), 0 2px 8px rgba(15,23,40,.06);
+      --shadow-lg: 0 16px 48px rgba(15,23,40,.12), 0 4px 16px rgba(15,23,40,.06);
+      --shadow-primary: 0 8px 28px rgba(0,87,255,.22);
+
+      --radius-sm: 10px;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+
+      --nav-h: 68px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root { min-height: 100vh; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 999px; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity:0; } to { opacity:1; }
+    }
+    @keyframes spin {
+      to { transform:rotate(360deg); }
+    }
+    @keyframes shimmer {
+      0%   { background-position:-400px 0; }
+      100% { background-position: calc(400px + 100%) 0; }
+    }
+    @keyframes floatUp {
+      from { opacity:0; transform:translateY(16px) scale(.98); }
+      to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+    @keyframes pulse {
+      0%,100% { transform:scale(1); }
+      50%      { transform:scale(1.04); }
+    }
+    @keyframes blink {
+      0%,100% { opacity:1; }
+      50%      { opacity:.4; }
+    }
+
+    .fade-up { animation: fadeUp .4s ease forwards; }
+    .fade-in { animation: fadeIn .3s ease forwards; }
+    .float-up { animation: floatUp .28s ease forwards; }
+
+    /* ────── TYPOGRAPHY ────── */
+    .t-h1 { font-size: clamp(32px,4.5vw,56px); font-weight:900; line-height:1.1; letter-spacing:-.02em; }
+    .t-h2 { font-size: clamp(24px,3vw,38px); font-weight:800; line-height:1.2; letter-spacing:-.01em; }
+    .t-h3 { font-size:20px; font-weight:800; }
+    .t-body { font-size:15px; line-height:1.7; color:var(--text2); }
+    .t-sm   { font-size:13px; line-height:1.6; color:var(--text2); }
+    .t-xs   { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text3); }
+    .t-mono { font-family:'JetBrains Mono',monospace; }
+
+    /* ────── LAYOUT ────── */
+    .container { max-width:1240px; margin:0 auto; padding:0 20px; }
+    .section { padding:72px 0; }
+    .section-sm { padding:48px 0; }
+
+    /* ────── NAVBAR ────── */
+    .navbar {
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      height:var(--nav-h);
+      background:rgba(255,255,255,.92);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);
+      box-shadow:var(--shadow-sm);
+    }
+    .navbar-inner {
+      max-width:1240px; margin:0 auto; padding:0 20px;
+      height:100%; display:flex; align-items:center; gap:32px;
+    }
+    .navbar-logo {
+      display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text);
+      flex-shrink:0;
+    }
+    .logo-icon {
+      width:36px; height:36px; border-radius:10px;
+      background:var(--primary); color:#fff;
+      display:grid; place-items:center; font-size:18px; font-weight:900;
+      box-shadow:var(--shadow-primary);
+    }
+    .logo-text { font-size:18px; font-weight:900; color:var(--text); }
+    .logo-text span { color:var(--primary); }
+    .navbar-nav { display:flex; gap:4px; flex:1; }
+    .nav-link {
+      padding:8px 14px; border-radius:var(--radius-sm); font-size:14px; font-weight:600;
+      color:var(--text2); cursor:pointer; transition:.18s ease; white-space:nowrap;
+      border:none; background:none; font-family:inherit;
+    }
+    .nav-link:hover { color:var(--primary); background:var(--primary-light); }
+    .nav-link.active { color:var(--primary); background:var(--primary-light); }
+    .navbar-right { display:flex; align-items:center; gap:10px; margin-left:auto; flex-shrink:0; }
+
+    /* ────── BUTTONS ────── */
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:11px 20px; border-radius:var(--radius); font-size:14px; font-weight:700;
+      border:none; cursor:pointer; transition:all .18s ease;
+      font-family:'Be Vietnam Pro',sans-serif; white-space:nowrap; text-decoration:none;
+    }
+    .btn:disabled { opacity:.5; cursor:not-allowed; transform:none!important; box-shadow:none!important; }
+    .btn-primary {
+      background:var(--primary); color:#fff; box-shadow:var(--shadow-primary);
+    }
+    .btn-primary:hover { background:var(--primary-dark); transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,87,255,.28); }
+    .btn-outline {
+      background:transparent; color:var(--primary);
+      border:1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background:var(--primary-light); transform:translateY(-1px); }
+    .btn-ghost {
+      background:var(--surface3); color:var(--text2); border:1px solid var(--border);
+    }
+    .btn-ghost:hover { background:var(--surface); color:var(--text); border-color:var(--primary); }
+    .btn-danger { background:#fff0f0; color:#d92020; border:1px solid #fdd; }
+    .btn-danger:hover { background:#ffd6d6; }
+    .btn-success { background:var(--green-light); color:#0a9e60; border:1px solid #aaeed4; }
+    .btn-success:hover { background:#cdfaeb; }
+    .btn-sm { padding:7px 13px; font-size:12px; border-radius:var(--radius-sm); }
+    .btn-lg { padding:14px 28px; font-size:15px; border-radius:16px; }
+    .btn-full { width:100%; }
+    .btn-accent { background:var(--accent); color:#fff; box-shadow:0 8px 24px rgba(255,92,58,.22); }
+    .btn-accent:hover { background:#e04828; transform:translateY(-2px); }
+
+    /* ────── CARDS ────── */
+    .card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow);
+    }
+    .card:hover { box-shadow:var(--shadow-md); }
+
+    /* ────── BADGES ────── */
+    .badge {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700;
+    }
+    .badge-blue   { background:var(--primary-light); color:var(--primary); }
+    .badge-green  { background:var(--green-light);   color:#0a9e60; }
+    .badge-red    { background:#fff0f0;              color:#d92020; }
+    .badge-purple { background:var(--purple-light);  color:var(--purple); }
+    .badge-orange { background:var(--orange-light);  color:#c27900; }
+    .badge-gray   { background:var(--surface3);      color:var(--text2); }
+    .badge-hot    { background:linear-gradient(135deg,#ff5c3a,#ff8c42); color:#fff; }
+
+    /* ────── FORM ────── */
+    .form-group { margin-bottom:18px; }
+    .form-label { display:block; font-size:12px; font-weight:700; color:var(--text2); margin-bottom:7px; text-transform:uppercase; letter-spacing:.6px; }
+    .form-input, .form-select, .form-textarea {
+      width:100%; padding:11px 14px; background:var(--surface);
+      border:1.5px solid var(--border); border-radius:var(--radius);
+      color:var(--text); font-size:14px; font-family:'Be Vietnam Pro',sans-serif;
+      transition:.18s ease; outline:none;
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color:var(--text3); }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color:var(--primary); box-shadow:0 0 0 4px rgba(0,87,255,.1);
+    }
+    .form-textarea { resize:vertical; min-height:110px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+
+    /* ────── TABLE ────── */
+    .table-wrap { overflow-x:auto; border-radius:var(--radius); border:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; font-size:14px; min-width:680px; }
+    th { text-align:left; padding:13px 16px; font-size:11px; font-weight:800; color:var(--text3); text-transform:uppercase; letter-spacing:.9px; background:var(--surface3); border-bottom:1px solid var(--border); }
+    td { padding:14px 16px; border-bottom:1px solid var(--border); color:var(--text2); vertical-align:middle; background:var(--surface); }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:var(--surface3); }
+
+    /* ────── APP SHELL ────── */
+    .app-layout { display:flex; min-height:100vh; }
+    .sidebar {
+      width:250px; position:fixed; inset:0 auto 0 0; z-index:100;
+      background:var(--surface); border-right:1px solid var(--border);
+      display:flex; flex-direction:column; padding:18px 12px 14px;
+      box-shadow:var(--shadow-sm);
+    }
+    .sidebar-logo { display:flex; align-items:center; gap:10px; padding:10px 10px 22px; }
+    .sidebar-logo-text { font-size:17px; font-weight:900; }
+    .sidebar-logo-text span { color:var(--primary); }
+    .sidebar-nav { flex:1; overflow-y:auto; }
+    .nav-section-label { font-size:10px; font-weight:800; color:var(--text3); text-transform:uppercase; letter-spacing:1.2px; padding:10px 10px 7px; }
+    .nav-item {
+      display:flex; align-items:center; gap:11px; padding:11px 12px;
+      border-radius:var(--radius); cursor:pointer; color:var(--text2);
+      font-size:14px; font-weight:600; transition:.15s ease; margin-bottom:3px;
+      border:1px solid transparent;
+    }
+    .nav-item:hover { color:var(--text); background:var(--surface3); }
+    .nav-item.active { color:var(--primary); background:var(--primary-light); border-color:rgba(0,87,255,.12); font-weight:700; }
+    .nav-item .icon { width:20px; text-align:center; font-size:17px; }
+    .sidebar-footer { padding-top:12px; border-top:1px solid var(--border); }
+    .user-chip { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius); background:var(--surface3); border:1px solid var(--border); margin-bottom:10px; }
+    .avatar { width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-weight:800; font-size:13px; color:#fff; flex-shrink:0; }
+    .avatar.admin     { background:linear-gradient(135deg,#7c3aed,#a855f7); }
+    .avatar.employer  { background:linear-gradient(135deg,var(--primary),#3b82f6); }
+    .avatar.candidate { background:linear-gradient(135deg,var(--green),#0891b2); }
+    .user-name { font-size:13px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .user-role { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:.5px; }
+    .main-shell { flex:1; margin-left:250px; min-width:0; }
+    .topbar {
+      position:fixed; top:0; left:250px; right:0; height:64px; z-index:90;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding:0 28px; background:rgba(255,255,255,.9); border-bottom:1px solid var(--border);
+      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    }
+    .crumb-chip { padding:6px 12px; border-radius:999px; background:var(--surface3); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--text2); }
+    .main-content { padding:88px 28px 28px; min-height:100vh; }
+
+    /* ────── PAGE SHELLS ────── */
+    .page-header { margin-bottom:28px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .page-kicker { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:var(--primary-light); border:1px solid rgba(0,87,255,.15); color:var(--primary); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; margin-bottom:10px; }
+    .page-title  { font-size:28px; font-weight:900; color:var(--text); margin-bottom:5px; letter-spacing:-.01em; }
+    .page-subtitle { color:var(--text2); font-size:14px; line-height:1.65; max-width:720px; }
+
+    /* ────── STAT CARDS ────── */
+    .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+    .stat-card { position:relative; border-radius:var(--radius-lg); padding:20px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+    .stat-card::before { content:""; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.6),transparent); pointer-events:none; }
+    .stat-icon { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:20px; margin-bottom:12px; }
+    .stat-icon.blue   { background:var(--primary-light); }
+    .stat-icon.green  { background:var(--green-light); }
+    .stat-icon.pink   { background:#fff0f5; }
+    .stat-icon.orange { background:var(--orange-light); }
+    .stat-icon.purple { background:var(--purple-light); }
+    .stat-value { font-size:30px; font-weight:900; color:var(--text); font-family:'JetBrains Mono',monospace; line-height:1; margin-bottom:5px; }
+    .stat-label { font-size:13px; font-weight:700; color:var(--text2); margin-bottom:3px; }
+    .stat-note  { font-size:11px; color:var(--text3); }
+
+    /* ────── JOB CARDS ────── */
+    .job-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:18px; }
+    .job-card {
+      position:relative; background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--radius-lg); padding:20px; display:flex; flex-direction:column;
+      gap:0; cursor:pointer; transition:all .22s ease; box-shadow:var(--shadow-sm);
+    }
+    .job-card:hover { transform:translateY(-4px); border-color:var(--primary); box-shadow:var(--shadow-lg), 0 0 0 3px rgba(0,87,255,.07); }
+    .job-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .company-logo { width:50px; height:50px; border-radius:12px; display:grid; place-items:center; background:var(--surface3); border:1px solid var(--border); font-size:20px; font-weight:900; color:var(--text2); flex-shrink:0; }
+    .job-hot { position:absolute; top:14px; right:14px; display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:999px; background:linear-gradient(135deg,#ff5c3a,#ff9542); color:#fff; font-size:10px; font-weight:800; letter-spacing:.4px; }
+    .job-title { font-size:15px; font-weight:800; color:var(--text); line-height:1.4; margin-bottom:4px; }
+    .company-name { font-size:13px; color:var(--text2); font-weight:500; }
+    .job-desc { font-size:13px; color:var(--text3); line-height:1.6; margin-top:10px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .job-tags { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+    .job-tag { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--text2); background:var(--surface3); border:1px solid var(--border); padding:5px 9px; border-radius:999px; }
+    .job-bottom { margin-top:auto; padding-top:14px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .job-save-btn { width:36px; height:36px; border-radius:var(--radius-sm); display:grid; place-items:center; background:var(--surface3); border:1px solid var(--border); cursor:pointer; font-size:16px; transition:.18s ease; }
+    .job-save-btn:hover { border-color:var(--accent); background:#fff0ed; }
+    .job-save-btn.saved { background:#fff0f0; border-color:#ffbbbb; }
+
+    /* ────── SEARCH BAR ────── */
+    .search-shell { position:sticky; top:78px; z-index:20; margin-bottom:24px; }
+    .search-bar { display:flex; gap:10px; flex-wrap:wrap; padding:14px; border-radius:var(--radius-lg); background:var(--surface); border:1.5px solid var(--border); box-shadow:var(--shadow-md); }
+    .search-input-wrap { flex:1; min-width:200px; position:relative; }
+    .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text3); pointer-events:none; font-size:14px; }
+    .search-input-wrap .form-input { padding-left:36px; }
+    .recent-searches { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .recent-chip { padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface3); color:var(--text2); font-size:12px; font-weight:600; cursor:pointer; transition:.15s ease; }
+    .recent-chip:hover { background:var(--primary-light); color:var(--primary); border-color:rgba(0,87,255,.2); }
+
+    /* ────── MODAL ────── */
+    .modal-overlay { position:fixed; inset:0; background:rgba(15,23,40,.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:grid; place-items:center; z-index:999; padding:20px; }
+    .modal { width:min(96vw,700px); max-height:88vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl); padding:28px; box-shadow:var(--shadow-lg); animation:floatUp .22s ease forwards; }
+    .modal-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .modal-title { font-size:22px; font-weight:900; color:var(--text); }
+    .modal-close { width:38px; height:38px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface3); color:var(--text2); cursor:pointer; font-size:16px; transition:.15s ease; }
+    .modal-close:hover { background:var(--border2); color:var(--text); }
+
+    /* ────── TOAST ────── */
+    .toast-container { position:fixed; right:20px; bottom:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+    .toast { min-width:260px; max-width:340px; padding:12px 16px; border-radius:var(--radius); font-size:13px; font-weight:700; display:flex; align-items:center; gap:9px; color:#fff; animation:floatUp .18s ease forwards; border:1px solid rgba(255,255,255,.15); }
+    .toast.success { background:#0e7a4e; }
+    .toast.error   { background:#c5172d; }
+
+    /* ────── LOADING ────── */
+    .spinner { width:22px; height:22px; border-radius:50%; border:2.5px solid rgba(255,255,255,.3); border-top-color:#fff; animation:spin .7s linear infinite; }
+    .spinner-dark { border:2.5px solid var(--border2); border-top-color:var(--primary); }
+    .loading-wrap { display:grid; place-items:center; padding:60px 20px; }
+    .skeleton-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:18px; }
+    .skeleton-card { border-radius:var(--radius-lg); padding:20px; min-height:180px; background:var(--surface); border:1px solid var(--border); overflow:hidden; position:relative; }
+    .skeleton-card::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.04) 50%,rgba(0,0,0,0) 100%); background-size:400px 100%; animation:shimmer 1.2s infinite linear; }
+    .skeleton-line { height:12px; border-radius:999px; background:var(--border); margin-bottom:10px; }
+    .skeleton-line.lg { height:16px; width:68%; }
+    .skeleton-line.md { width:48%; }
+    .skeleton-line.sm { width:30%; }
+
+    /* ────── EMPTY ────── */
+    .empty { text-align:center; padding:60px 20px; border-radius:var(--radius-lg); border:1.5px dashed var(--border2); background:var(--surface3); }
+    .empty-icon { font-size:48px; margin-bottom:12px; }
+    .empty h4 { font-size:18px; font-weight:800; color:var(--text); margin-bottom:6px; }
+    .empty p  { font-size:14px; color:var(--text2); line-height:1.7; max-width:500px; margin:0 auto; }
+
+    /* ────── MISC ────── */
+    .split-layout { display:grid; grid-template-columns:280px minmax(0,1fr); gap:18px; }
+    .list-box { display:flex; flex-direction:column; gap:6px; }
+    .list-item { padding:11px 13px; border-radius:var(--radius); border:1px solid transparent; background:transparent; color:var(--text2); font-size:13px; font-weight:600; cursor:pointer; transition:.15s ease; }
+    .list-item:hover { background:var(--surface3); color:var(--text); }
+    .list-item.active { background:var(--primary-light); border-color:rgba(0,87,255,.14); color:var(--primary); font-weight:700; }
+    .note-box { padding:14px 16px; border-radius:var(--radius); background:var(--surface3); border:1px solid var(--border); color:var(--text2); font-size:13px; line-height:1.75; }
+    .section-divider { height:1px; background:var(--border); margin:18px 0; }
+    .pill-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+    .section-title h3 { font-size:16px; font-weight:800; color:var(--text); }
+    .section-subtext { font-size:12px; font-weight:600; color:var(--text3); }
+    .company-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+
+    /* ────────────────────────────────────────
+       HOMEPAGE STYLES
+    ──────────────────────────────────────── */
+
+    /* HERO */
+    .hero {
+      padding-top:calc(var(--nav-h) + 60px);
+      padding-bottom:60px;
+      background:linear-gradient(160deg, #f0f4ff 0%, #fff 55%, #f8fff4 100%);
+      border-bottom:1px solid var(--border);
+      overflow:hidden;
+      position:relative;
+    }
+    .hero::before {
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(circle at 8% 20%, rgba(0,87,255,.07) 0%, transparent 35%),
+        radial-gradient(circle at 90% 10%, rgba(124,58,237,.06) 0%, transparent 28%),
+        radial-gradient(circle at 60% 90%, rgba(11,200,122,.05) 0%, transparent 25%);
+      pointer-events:none;
+    }
+    .hero-inner {
+      max-width:1240px; margin:0 auto; padding:0 20px;
+      display:grid; grid-template-columns:1fr 460px; gap:48px; align-items:center;
+    }
+    .hero-eyebrow {
+      display:inline-flex; align-items:center; gap:8px; padding:6px 14px;
+      border-radius:999px; background:var(--primary-light); border:1px solid rgba(0,87,255,.18);
+      color:var(--primary); font-size:12px; font-weight:800; text-transform:uppercase;
+      letter-spacing:.7px; margin-bottom:18px;
+    }
+    .hero-eyebrow .dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:blink 1.6s ease infinite; }
+    .hero-title { font-size:clamp(36px,5vw,58px); font-weight:900; line-height:1.08; letter-spacing:-.02em; color:var(--text); margin-bottom:18px; }
+    .hero-title .highlight { color:var(--primary); position:relative; display:inline-block; }
+    .hero-title .highlight::after { content:""; position:absolute; left:0; bottom:-4px; right:0; height:4px; background:linear-gradient(90deg,var(--primary),#60a5fa); border-radius:999px; opacity:.5; }
+    .hero-desc { font-size:16px; color:var(--text2); line-height:1.75; max-width:560px; margin-bottom:28px; }
+    .hero-ctas { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:36px; }
+    .hero-stats { display:flex; gap:28px; flex-wrap:wrap; }
+    .hero-stat strong { display:block; font-size:24px; font-weight:900; color:var(--text); font-family:'JetBrains Mono',monospace; }
+    .hero-stat span { font-size:12px; color:var(--text3); font-weight:600; }
+
+    /* HERO SEARCH */
+    .hero-search {
+      background:var(--surface); border-radius:var(--radius-xl); padding:24px;
+      box-shadow:var(--shadow-lg); border:1.5px solid var(--border);
+      position:relative; z-index:1;
+    }
+    .hero-search-title { font-size:15px; font-weight:800; color:var(--text); margin-bottom:16px; }
+    .hero-search-row { display:flex; flex-direction:column; gap:10px; }
+    .hero-search-input { position:relative; }
+    .hero-search-input .icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:15px; }
+    .hero-search-input input { width:100%; padding:12px 14px 12px 38px; background:var(--surface3); border:1.5px solid var(--border); border-radius:var(--radius); color:var(--text); font-size:14px; font-family:'Be Vietnam Pro',sans-serif; outline:none; transition:.18s ease; }
+    .hero-search-input input:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(0,87,255,.1); }
+    .hero-search-input input::placeholder { color:var(--text3); }
+    .hero-hot-tags { margin-top:14px; }
+    .hero-hot-tags p { font-size:12px; color:var(--text3); font-weight:600; margin-bottom:8px; }
+    .hero-hot-tags-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .hot-tag { padding:5px 11px; border-radius:999px; background:var(--surface3); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; transition:.15s ease; }
+    .hot-tag:hover { background:var(--primary-light); color:var(--primary); border-color:rgba(0,87,255,.2); }
+
+    /* TRUSTED BANNER */
+    .trusted-banner {
+      background:var(--surface); border-bottom:1px solid var(--border);
+      padding:18px 0;
+    }
+    .trusted-inner { max-width:1240px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:28px; overflow-x:auto; }
+    .trusted-label { font-size:12px; font-weight:700; color:var(--text3); white-space:nowrap; flex-shrink:0; }
+    .trusted-logos { display:flex; gap:22px; align-items:center; flex:1; }
+    .trusted-logo { padding:8px 16px; border-radius:var(--radius-sm); background:var(--surface3); border:1px solid var(--border); font-size:13px; font-weight:700; color:var(--text2); white-space:nowrap; flex-shrink:0; }
+
+    /* CATEGORY SECTION */
+    .cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; }
+    .cat-card {
+      display:flex; align-items:center; gap:14px; padding:16px 18px;
+      background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--radius-lg); cursor:pointer; transition:all .18s ease;
+      text-decoration:none;
+    }
+    .cat-card:hover { border-color:var(--primary); background:var(--primary-light); transform:translateY(-2px); box-shadow:var(--shadow-md); }
+    .cat-card:hover .cat-count { color:var(--primary); }
+    .cat-icon { width:42px; height:42px; border-radius:10px; display:grid; place-items:center; font-size:20px; flex-shrink:0; }
+    .cat-info strong { display:block; font-size:14px; font-weight:800; color:var(--text); }
+    .cat-count { font-size:12px; color:var(--text3); font-weight:600; }
+
+    /* FEATURED JOBS */
+    .featured-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:24px; }
+    .featured-header h2 { font-size:28px; font-weight:900; color:var(--text); }
+    .featured-header p { font-size:14px; color:var(--text2); margin-top:4px; }
+
+    /* HOW IT WORKS */
+    .how-section { background:linear-gradient(135deg,#f0f4ff,#fafbff); }
+    .steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:24px; }
+    .step-card { text-align:center; padding:28px 20px; }
+    .step-num { width:52px; height:52px; border-radius:14px; background:var(--primary); color:#fff; display:grid; place-items:center; font-size:20px; font-weight:900; margin:0 auto 16px; box-shadow:var(--shadow-primary); }
+    .step-card h4 { font-size:16px; font-weight:800; margin-bottom:8px; }
+    .step-card p { font-size:14px; color:var(--text2); line-height:1.65; }
+
+    /* EMPLOYER CTA */
+    .emp-cta {
+      border-radius:var(--radius-xl); padding:52px 44px;
+      background:linear-gradient(135deg,var(--primary) 0%,#4f46e5 100%);
+      color:#fff; position:relative; overflow:hidden;
+    }
+    .emp-cta::before { content:""; position:absolute; right:-80px; top:-80px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.08); }
+    .emp-cta::after { content:""; position:absolute; left:-60px; bottom:-60px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.05); }
+    .emp-cta-inner { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:28px; flex-wrap:wrap; }
+    .emp-cta h2 { font-size:32px; font-weight:900; margin-bottom:10px; }
+    .emp-cta p { opacity:.85; font-size:15px; line-height:1.65; max-width:540px; }
+    .btn-white { background:#fff; color:var(--primary); font-weight:800; }
+    .btn-white:hover { background:#f0f4ff; transform:translateY(-2px); }
+
+    /* TESTIMONIALS */
+    .reviews-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+    .review-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-lg); padding:22px; box-shadow:var(--shadow-sm); }
+    .review-stars { color:#f59e0b; font-size:14px; margin-bottom:12px; letter-spacing:1px; }
+    .review-text { font-size:14px; color:var(--text2); line-height:1.7; margin-bottom:16px; }
+    .review-author { display:flex; align-items:center; gap:10px; }
+    .review-avatar { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:13px; color:#fff; }
+    .review-name { font-size:13px; font-weight:700; color:var(--text); }
+    .review-role { font-size:12px; color:var(--text3); }
+
+    /* SECTION HEADING */
+    .section-heading { margin-bottom:40px; }
+    .section-heading .eyebrow { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:var(--primary-light); border:1px solid rgba(0,87,255,.15); color:var(--primary); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.7px; margin-bottom:12px; }
+    .section-heading h2 { font-size:32px; font-weight:900; color:var(--text); letter-spacing:-.01em; margin-bottom:8px; }
+    .section-heading p { font-size:15px; color:var(--text2); line-height:1.7; max-width:600px; }
+
+    /* JOB COUNT TICKER */
+    .job-ticker { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--green-light); border:1px solid #aaeed4; border-radius:999px; font-size:13px; font-weight:700; color:#0a7a50; }
+
+    /* SITE FOOTER */
+    .site-footer {
+      background:var(--text); color:rgba(255,255,255,.75); padding:56px 0 24px;
+    }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:32px; margin-bottom:40px; }
+    .footer-brand strong { display:block; color:#fff; font-size:18px; font-weight:900; margin-bottom:10px; }
+    .footer-brand p { font-size:13px; line-height:1.75; max-width:280px; }
+    .footer-col h5 { color:#fff; font-size:14px; font-weight:800; margin-bottom:14px; }
+    .footer-link { display:block; font-size:13px; color:rgba(255,255,255,.6); margin-bottom:8px; text-decoration:none; cursor:pointer; transition:.15s; }
+    .footer-link:hover { color:#fff; }
+    .footer-bottom { border-top:1px solid rgba(255,255,255,.1); padding-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:12px; }
+
+    /* AUTH PAGE */
+    .auth-page { min-height:100vh; display:grid; place-items:center; padding:28px; background:linear-gradient(160deg,#f0f4ff 0%,#fff 60%,#f5fff8 100%); }
+    .auth-wrap { width:100%; max-width:1020px; display:grid; grid-template-columns:1.1fr .9fr; gap:20px; align-items:stretch; }
+    .auth-side { border-radius:var(--radius-xl); padding:36px; background:linear-gradient(140deg,var(--primary) 0%,#4f46e5 100%); color:#fff; min-height:580px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-lg); overflow:hidden; position:relative; }
+    .auth-side::before { content:""; position:absolute; right:-80px; top:-80px; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,.1); }
+    .auth-side::after { content:""; position:absolute; left:-60px; bottom:-60px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.06); }
+    .auth-side-content { position:relative; z-index:1; }
+    .auth-logo { display:flex; align-items:center; gap:10px; margin-bottom:28px; }
+    .auth-logo-icon { width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,.2); display:grid; place-items:center; font-size:22px; }
+    .auth-logo-text { font-size:20px; font-weight:900; }
+    .auth-side h2 { font-size:36px; font-weight:900; line-height:1.2; margin-bottom:14px; }
+    .auth-side p { font-size:14px; line-height:1.75; opacity:.85; }
+    .auth-features { margin-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .auth-feature { padding:14px; border-radius:var(--radius); background:rgba(255,255,255,.12); }
+    .auth-feature strong { display:block; font-size:13px; font-weight:800; margin-bottom:4px; }
+    .auth-feature span { font-size:12px; opacity:.8; line-height:1.5; }
+    .auth-badges { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; position:relative; z-index:1; }
+    .auth-badge { padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.15); font-size:11px; font-weight:700; }
+    .auth-card { border-radius:var(--radius-xl); padding:32px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-lg); align-self:center; }
+    .auth-tabs { display:flex; background:var(--surface3); border-radius:var(--radius); padding:4px; margin-bottom:22px; border:1px solid var(--border); }
+    .auth-tab { flex:1; padding:10px; text-align:center; border-radius:var(--radius-sm); cursor:pointer; font-size:13px; font-weight:700; color:var(--text2); transition:.15s; }
+    .auth-tab.active { background:var(--primary); color:#fff; box-shadow:var(--shadow-primary); }
+    .role-select { display:flex; gap:10px; margin-bottom:18px; }
+    .role-opt { flex:1; padding:13px 8px; border-radius:var(--radius); border:1.5px solid var(--border); cursor:pointer; text-align:center; font-size:12px; font-weight:700; color:var(--text2); transition:.15s; background:var(--surface3); }
+    .role-opt.active { border-color:var(--primary); color:var(--primary); background:var(--primary-light); }
+    .role-icon { display:block; font-size:22px; margin-bottom:5px; }
+
+    /* RESPONSIVE */
+    @media(max-width:1100px){
+      .hero-inner { grid-template-columns:1fr; }
+      .hero-search { max-width:540px; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+      .auth-wrap { grid-template-columns:1fr; }
+      .auth-side { min-height:auto; }
+    }
+    @media(max-width:900px){
+      .split-layout { grid-template-columns:1fr; }
+    }
+    @media(max-width:768px){
+      .sidebar { width:64px; padding-inline:8px; }
+      .sidebar-logo-text, .nav-item span:not(.icon), .nav-section-label, .user-info { display:none; }
+      .main-shell { margin-left:64px; }
+      .topbar { left:64px; padding-inline:14px; }
+      .main-content { padding:82px 14px 16px; }
+      .form-grid { grid-template-columns:1fr; }
+      .job-grid, .skeleton-grid { grid-template-columns:1fr; }
+      .emp-cta { padding:32px 22px; }
+    }
+    @media(max-width:540px){
+      .hero { padding-top:calc(var(--nav-h) + 28px); padding-bottom:36px; }
+      .hero-title { font-size:30px; }
+      .role-select { flex-direction:column; }
+      .auth-features { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const BASE = 'http://localhost:8080';
+
+    const api = async (method, path, body, token) => {
+      const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {})
+      };
+      const res = await fetch(BASE + path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Lỗi server');
+      return data;
+    };
+
+    const apiForm = async (method, path, formData, token) => {
+      const res = await fetch(BASE + path, {
+        method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: formData
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Lỗi server');
+      return data;
+    };
+
+    const readJson = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    const normalizeRole = r => ({ CANDIDATE: 'Ứng viên', EMPLOYER: 'Nhà tuyển dụng', ADMIN: 'Quản trị viên' }[r] || r || 'USER');
+    const prettyStatus = s => ({ACTIVE:'Đang mở',CLOSED:'Đã đóng',PENDING:'Chờ duyệt',REVIEWING:'Đang xem',ACCEPTED:'Đã chấp nhận',REJECTED:'Từ chối',DECLINED_BY_CANDIDATE:'Ứng viên từ chối'}[s] || s || '—');
+    const prettyJobType = t => ({ FULL_TIME:'Full-time', PART_TIME:'Part-time', REMOTE:'Remote', INTERN:'Internship' }[t] || t || '—');
+    const formatDate = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? (iso?.slice(0,10)||'—') : d.toLocaleDateString('vi-VN'); };
+    const isHotJob = j => { const t = `${j?.salary||''}`.toLowerCase(); return t.includes('20')||t.includes('25')||t.includes('30')||t.includes('usd'); };
+    const reviewCv = (application) => {
+            if (!application.cvFilePath) {
+              alert('Ứng viên chưa upload CV');
+              return;
+            }
+            window.open(
+              BASE + '/' + application.cvFilePath,
+              '_blank'
+            );
+          };
+          const rejectJobOffer = async (
+  applicationId,
+  token
+) => {
+
+  const reason = prompt(
+    'Nhập lý do từ chối công việc:'
+  );
+
+  if (!reason) return;
+
+  try {
+
+    await api(
+      'PATCH',
+      `/api/applications/${applicationId}/reject-job`,
+      { reason },
+      token
+    );
+
+    alert('Đã từ chối công việc');
+
+    window.location.reload();
+
+  } catch (err) {
+    alert(err.message);
+  }
+};
+    /* ── Toast ── */
+    function Toast({ toasts }) {
+      return (
+        <div className="toast-container">
+          {toasts.map(t => (
+            <div key={t.id} className={`toast ${t.type}`}>
+              <span>{t.type==='success'?'✅':'⚠️'}</span>
+              <span>{t.msg}</span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    /* ── Modal ── */
+    function Modal({ title, onClose, children }) {
+      return (
+        <div className="modal-overlay" onClick={e => e.target===e.currentTarget&&onClose()}>
+          <div className="modal">
+            <div className="modal-header">
+              <div className="modal-title">{title}</div>
+              <button className="modal-close" onClick={onClose}>✕</button>
+            </div>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    /* ── Skeletons ── */
+    function LoadingSkeleton({ count=6 }) {
+      return (
+        <div className="skeleton-grid">
+          {Array.from({length:count}).map((_,i) => (
+            <div key={i} className="skeleton-card">
+              <div className="skeleton-line lg"></div>
+              <div className="skeleton-line md"></div>
+              <div className="skeleton-line"></div>
+              <div className="skeleton-line sm"></div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function EmptyState({ icon='📭', title='Không có dữ liệu', desc='Chưa có dữ liệu để hiển thị.' }) {
+      return (
+        <div className="empty">
+          <div className="empty-icon">{icon}</div>
+          <h4>{title}</h4>
+          <p>{desc}</p>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════
+       HOMEPAGE
+    ══════════════════════════════════════════ */
+    const CATEGORIES = [
+      { icon:'💻', label:'Công nghệ IT', count:'1,234 việc', color:'#e8efff' },
+      { icon:'📊', label:'Marketing', count:'856 việc', color:'#fff0ed' },
+      { icon:'🎨', label:'Thiết kế', count:'643 việc', color:'#f3eeff' },
+      { icon:'📈', label:'Kinh doanh', count:'1,102 việc', color:'#e6faf2' },
+      { icon:'🏦', label:'Tài chính', count:'489 việc', color:'#fffbeb' },
+      { icon:'📞', label:'Chăm sóc KH', count:'778 việc', color:'#fff0f5' },
+      { icon:'⚙️', label:'Kỹ thuật', count:'521 việc', color:'#f0fdf4' },
+      { icon:'📚', label:'Giáo dục', count:'334 việc', color:'#fefce8' },
+    ];
+
+    const SAMPLE_JOBS = [
+      { id:1, title:'Senior React Developer', companyName:'VNG Corporation', location:'TP.HCM', salary:'40-60 triệu', jobType:'FULL_TIME', status:'ACTIVE', category:'IT', description:'Phát triển sản phẩm web scale lớn, làm việc với đội ngũ international.' },
+      { id:2, title:'Product Manager', companyName:'MoMo', location:'TP.HCM / Remote', salary:'35-55 triệu', jobType:'REMOTE', status:'ACTIVE', category:'PM', description:'Định hướng product roadmap, làm việc chặt chẽ với engineering và design.' },
+      { id:3, title:'UI/UX Designer', companyName:'FPT Software', location:'Hà Nội', salary:'20-35 triệu', jobType:'FULL_TIME', status:'ACTIVE', category:'Design', description:'Thiết kế trải nghiệm người dùng cho các sản phẩm digital B2B và B2C.' },
+      { id:4, title:'Data Analyst', companyName:'Tiki', location:'TP.HCM', salary:'25-40 triệu', jobType:'FULL_TIME', status:'ACTIVE', category:'Data', description:'Phân tích dữ liệu hành vi người dùng, hỗ trợ ra quyết định kinh doanh.' },
+      { id:5, title:'Backend Engineer (Go)', companyName:'Grab Vietnam', location:'Hà Nội', salary:'50-80 triệu', jobType:'FULL_TIME', status:'ACTIVE', category:'IT', description:'Xây dựng microservices scale triệu user/ngày, performance optimization.' },
+      { id:6, title:'Marketing Executive', companyName:'Shopee Vietnam', location:'TP.HCM', salary:'15-25 triệu', jobType:'FULL_TIME', status:'ACTIVE', category:'Marketing', description:'Quản lý campaign digital, SEO/SEM, phân tích hiệu quả marketing.' },
+    ];
+
+    const REVIEWS = [
+      { stars:5, text:'RecruitHub giúp tôi tìm được công việc mơ ước chỉ trong 2 tuần. Giao diện đẹp, dễ dùng, rất chuyên nghiệp!', name:'Nguyễn Minh Anh', role:'Frontend Developer @ VNG', color:'#0057ff' },
+      { stars:5, text:'Là HR Manager, tôi dùng RecruitHub để đăng tin tuyển dụng. Chất lượng ứng viên rất tốt, hệ thống quản lý đơn rõ ràng.', name:'Trần Thị Hương', role:'HR Manager @ FPT', color:'#7c3aed' },
+      { stars:5, text:'Apply thử 3 vị trí và được phỏng vấn cả 3. Lọc theo kỹ năng rất chính xác, tiết kiệm rất nhiều thời gian.', name:'Lê Hoàng Nam', role:'Full Stack Dev @ Tiki', color:'#0bc87a' },
+    ];
+
+    function HomePage({ goLogin }) {
+      const [searchKw, setSearchKw] = useState('');
+      const [searchLoc, setSearchLoc] = useState('');
+      const [savedJobs, setSavedJobs] = useState(() => readJson('saved_jobs', []));
+
+      const toggleSave = (job) => {
+        const exists = savedJobs.some(j=>j.id===job.id);
+        const next = exists ? savedJobs.filter(j=>j.id!==job.id) : [job,...savedJobs];
+        setSavedJobs(next);
+        writeJson('saved_jobs', next);
+      };
+
+      const HOT_TAGS = ['React', 'Java', 'Python', 'Remote', 'Senior', 'UI/UX', 'Data'];
+
+      return (
+        <div style={{background:'var(--bg)'}}>
+          {/* NAVBAR */}
+          <nav className="navbar">
+            <div className="navbar-inner">
+              <a className="navbar-logo" href="#">
+                <div className="logo-icon">R</div>
+                <span className="logo-text">Recruit<span>Hub</span></span>
+              </a>
+              <div className="navbar-nav">
+                <button className="nav-link active">Trang chủ</button>
+                <button className="nav-link">Việc làm</button>
+                <button className="nav-link">Công ty</button>
+                <button className="nav-link">Blog</button>
+                <button className="nav-link">Dành cho NTD</button>
+              </div>
+              <div className="navbar-right">
+                <button className="btn btn-ghost btn-sm" onClick={goLogin}>Đăng nhập</button>
+                <button className="btn btn-primary btn-sm" onClick={goLogin}>Đăng ký miễn phí</button>
+              </div>
+            </div>
+          </nav>
+
+          {/* HERO */}
+          <section className="hero">
+            <div className="hero-inner fade-up">
+              <div>
+                <div className="hero-eyebrow">
+                  <span className="dot"></span>
+                  Nền tảng tuyển dụng #1 Việt Nam
+                </div>
+                <h1 className="hero-title">
+                  Tìm <span className="highlight">việc làm tốt</span><br/>
+                  nhanh hơn bao giờ hết
+                </h1>
+                <p className="hero-desc">
+                  Kết nối hơn 50,000+ ứng viên với 5,000+ nhà tuyển dụng hàng đầu.
+                  Apply nhanh bằng CV, theo dõi đơn theo thời gian thực.
+                </p>
+                <div className="hero-ctas">
+                  <button className="btn btn-primary btn-lg" onClick={goLogin}>
+                    🚀 Tìm việc ngay
+                  </button>
+                  <button className="btn btn-outline btn-lg" onClick={goLogin}>
+                    🏢 Đăng tuyển dụng
+                  </button>
+                </div>
+                <div className="hero-stats">
+                  <div className="hero-stat"><strong>50K+</strong><span>Ứng viên</span></div>
+                  <div className="hero-stat"><strong>5K+</strong><span>Nhà tuyển dụng</span></div>
+                  <div className="hero-stat"><strong>12K+</strong><span>Tin việc làm</span></div>
+                  <div className="hero-stat"><strong>98%</strong><span>Hài lòng</span></div>
+                </div>
+              </div>
+
+{/* SEARCH WIDGET */}
+<div className="hero-search">
+  <div className="hero-search-title">🔍 Tìm kiếm việc làm</div>
+
+  <div className="hero-search-row">
+    <div className="hero-search-input">
+      <span className="icon">💼</span>
+      <input
+        placeholder="Vị trí, kỹ năng, công ty..."
+        value={searchKw}
+        onChange={e=>setSearchKw(e.target.value)}
+      />
+
+      {/* AUTOCOMPLETE */}
+      {searchKw && (
+        <div style={{
+          position:'absolute',
+          top:'100%',
+          left:0,
+          right:0,
+          background:'#fff',
+          border:'1px solid var(--border)',
+          borderRadius:'10px',
+          marginTop:6,
+          boxShadow:'var(--shadow-md)',
+          zIndex:10
+        }}>
+          {SAMPLE_JOBS
+            .filter(j => j.title.toLowerCase().includes(searchKw.toLowerCase()))
+            .slice(0,5)
+            .map(j => (
+              <div
+                key={j.id}
+                style={{
+                  padding:'10px 12px',
+                  cursor:'pointer',
+                  fontSize:13
+                }}
+                onClick={()=>{
+                  setSearchKw(j.title);
+                }}
+                onMouseEnter={e=>e.currentTarget.style.background='var(--surface3)'}
+                onMouseLeave={e=>e.currentTarget.style.background='transparent'}
+              >
+                💼 {j.title}
+              </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div className="hero-search-input">
+      <span className="icon">📍</span>
+      <input
+        placeholder="Địa điểm (Hà Nội, HCM, Remote...)"
+        value={searchLoc}
+        onChange={e=>setSearchLoc(e.target.value)}
+      />
+    </div>
+
+    <button className="btn btn-primary btn-full" onClick={goLogin}>
+      Tìm kiếm ngay →
+    </button>
+  </div>
+
+  <div className="hero-hot-tags">
+    <p>🔥 Tìm kiếm nhiều nhất:</p>
+    <div className="hero-hot-tags-row">
+      {HOT_TAGS.map(t=>(
+        <button key={t} className="hot-tag" onClick={()=>{
+          setSearchKw(t);
+        }}>
+          {t}
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+            </div>
+          </section>
+
+          {/* TRUSTED COMPANIES */}
+          <div className="trusted-banner">
+            <div className="trusted-inner">
+              <span className="trusted-label">Tin tưởng bởi:</span>
+              <div className="trusted-logos">
+                {['VNG','FPT Software','Tiki','Grab','MoMo','Shopee','Zalo','VNPT'].map(c=>(
+                  <div key={c} className="trusted-logo">{c}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* CATEGORIES */}
+          <section className="section container">
+            <div className="section-heading" style={{textAlign:'center'}}>
+              <div className="eyebrow" style={{display:'inline-flex',marginBottom:12}}>Khám phá ngành nghề</div>
+              <h2>Tìm kiếm theo lĩnh vực</h2>
+              <p style={{margin:'0 auto'}}>Hàng nghìn cơ hội việc làm trong tất cả các ngành nghề chờ bạn khám phá.</p>
+            </div>
+            <div className="cat-grid">
+              {CATEGORIES.map(c=>(
+                <div key={c.label} className="cat-card" onClick={goLogin}>
+                  <div className="cat-icon" style={{background:c.color}}>{c.icon}</div>
+                  <div className="cat-info">
+                    <strong>{c.label}</strong>
+                    <div className="cat-count">{c.count}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* FEATURED JOBS */}
+          <section className="section-sm" style={{background:'var(--surface)', borderTop:'1px solid var(--border)', borderBottom:'1px solid var(--border)'}}>
+            <div className="container">
+              <div className="featured-header">
+                <div>
+                  <h2 style={{fontSize:26,fontWeight:900,color:'var(--text)'}}>💼 Việc làm nổi bật</h2>
+                  <p style={{color:'var(--text2)',marginTop:4}}>Cập nhật hàng ngày từ nhà tuyển dụng hàng đầu</p>
+                </div>
+                <div style={{display:'flex',gap:10,alignItems:'center'}}>
+                  <div className="job-ticker">🟢 {SAMPLE_JOBS.length} việc mới hôm nay</div>
+                  <button className="btn btn-outline btn-sm" onClick={goLogin}>Xem tất cả →</button>
+                </div>
+              </div>
+              <div className="job-grid">
+                {SAMPLE_JOBS.map(job=>(
+                  <div key={job.id} className="job-card" onClick={goLogin}>
+                    {isHotJob(job) && <div className="job-hot">🔥 HOT</div>}
+                    <div className="job-card-top">
+                      <div className="company-logo">{job.companyName.charAt(0)}</div>
+                      <span className="badge badge-green">{prettyStatus(job.status)}</span>
+                    </div>
+                    <div className="job-title">{job.title}</div>
+                    <div className="company-name">{job.companyName}</div>
+                    <p className="job-desc">{job.description}</p>
+                    <div className="job-tags">
+                      {job.location&&<span className="job-tag">📍 {job.location}</span>}
+                      {job.salary&&<span className="job-tag">💰 {job.salary}</span>}
+                      {job.jobType&&<span className="job-tag">⏰ {prettyJobType(job.jobType)}</span>}
+                    </div>
+                    <div className="job-bottom">
+                      <button className="btn btn-primary btn-sm" onClick={e=>{e.stopPropagation();goLogin();}}>Ứng tuyển ngay</button>
+                      <button
+                        className={`job-save-btn ${savedJobs.some(j=>j.id===job.id)?'saved':''}`}
+                        onClick={e=>{e.stopPropagation();toggleSave(job);}}
+                      >
+                        {savedJobs.some(j=>j.id===job.id)?'❤️':'🤍'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div style={{textAlign:'center',marginTop:28}}>
+                <button className="btn btn-ghost btn-lg" onClick={goLogin}>Xem thêm 12,000+ việc làm →</button>
+              </div>
+            </div>
+          </section>
+
+          {/* HOW IT WORKS */}
+          <section className="section how-section">
+            <div className="container">
+              <div className="section-heading" style={{textAlign:'center'}}>
+                <div className="eyebrow" style={{display:'inline-flex',marginBottom:12}}>Quy trình đơn giản</div>
+                <h2>Chỉ 3 bước để có việc làm tốt</h2>
+                <p style={{margin:'0 auto'}}>Đăng ký miễn phí, tạo hồ sơ và bắt đầu apply ngay hôm nay.</p>
+              </div>
+              <div className="steps-grid">
+                {[
+                  { num:'1', icon:'👤', title:'Tạo hồ sơ', desc:'Đăng ký và hoàn thiện hồ sơ cá nhân, upload CV chuyên nghiệp chỉ trong vài phút.' },
+                  { num:'2', icon:'🔍', title:'Tìm kiếm & lọc', desc:'Lọc theo kỹ năng, địa điểm, mức lương, loại công việc để tìm vị trí phù hợp nhất.' },
+                  { num:'3', icon:'✉️', title:'Apply & theo dõi', desc:'Nộp đơn 1 click, theo dõi trạng thái xét duyệt theo thời gian thực ngay trên app.' },
+                ].map(s=>(
+                  <div key={s.num} className="step-card">
+                    <div className="step-num">{s.icon}</div>
+                    <h4>{s.title}</h4>
+                    <p>{s.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* EMPLOYER CTA */}
+          <section className="section-sm container">
+            <div className="emp-cta">
+              <div className="emp-cta-inner">
+                <div>
+                  <h2>🏢 Bạn là nhà tuyển dụng?</h2>
+                  <p>Đăng tin tuyển dụng miễn phí, tiếp cận 50,000+ ứng viên chất lượng cao, quản lý hồ sơ dễ dàng với dashboard thông minh.</p>
+                </div>
+                <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+                  <button className="btn btn-white btn-lg" onClick={goLogin}>Đăng tuyển ngay</button>
+                  <button className="btn btn-lg" style={{background:'rgba(255,255,255,.15)',color:'#fff',border:'1.5px solid rgba(255,255,255,.35)'}} onClick={goLogin}>Tìm hiểu thêm</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* TESTIMONIALS */}
+          <section className="section" style={{background:'var(--surface)',borderTop:'1px solid var(--border)'}}>
+            <div className="container">
+              <div className="section-heading" style={{textAlign:'center'}}>
+                <div className="eyebrow" style={{display:'inline-flex',marginBottom:12}}>Đánh giá từ người dùng</div>
+                <h2>Hàng nghìn người đã tin dùng</h2>
+              </div>
+              <div className="reviews-grid">
+                {REVIEWS.map((r,i)=>(
+                  <div key={i} className="review-card">
+                    <div className="review-stars">{'★'.repeat(r.stars)}</div>
+                    <p className="review-text">"{r.text}"</p>
+                    <div className="review-author">
+                      <div className="review-avatar" style={{background:r.color}}>{r.name.charAt(0)}</div>
+                      <div>
+                        <div className="review-name">{r.name}</div>
+                        <div className="review-role">{r.role}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* STATS BANNER */}
+          <section className="section-sm" style={{background:'linear-gradient(135deg,#0057ff,#4f46e5)',color:'#fff'}}>
+            <div className="container">
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:28,textAlign:'center'}}>
+                {[
+                  {n:'50,000+',l:'Ứng viên đăng ký'},
+                  {n:'5,000+',l:'Nhà tuyển dụng'},
+                  {n:'12,000+',l:'Tin việc làm mới'},
+                  {n:'95%',l:'Tỉ lệ hài lòng'},
+                ].map(s=>(
+                  <div key={s.l}>
+                    <div style={{fontSize:36,fontWeight:900,fontFamily:'JetBrains Mono,monospace',marginBottom:6}}>{s.n}</div>
+                    <div style={{fontSize:13,opacity:.8,fontWeight:600}}>{s.l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* FOOTER */}
+          <footer className="site-footer">
+            <div className="container">
+              <div className="footer-grid">
+                <div className="footer-brand">
+                  <strong>⚡ RecruitHub</strong>
+                  <p>Nền tảng tuyển dụng thông minh kết nối ứng viên và nhà tuyển dụng hàng đầu Việt Nam.</p>
+                </div>
+                <div className="footer-col">
+                  <h5>Ứng viên</h5>
+                  {['Tìm việc làm','Hồ sơ cá nhân','Quản lý CV','Đơn ứng tuyển'].map(l=><span key={l} className="footer-link">{l}</span>)}
+                </div>
+                <div className="footer-col">
+                  <h5>Nhà tuyển dụng</h5>
+                  {['Đăng tin miễn phí','Quản lý tin đăng','Xem ứng viên','Dashboard'].map(l=><span key={l} className="footer-link">{l}</span>)}
+                </div>
+                <div className="footer-col">
+                  <h5>Hỗ trợ</h5>
+                  {['Trung tâm trợ giúp','Chính sách BM','Điều khoản SD','Liên hệ'].map(l=><span key={l} className="footer-link">{l}</span>)}
+                </div>
+              </div>
+              <div className="footer-bottom">
+                <span>© 2026 RecruitHub. All rights reserved.</span>
+                <div style={{display:'flex',gap:14}}>
+                  <span className="footer-link">Chính sách bảo mật</span>
+                  <span className="footer-link">Điều khoản sử dụng</span>
+                </div>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════
+       AUTH PAGE
+    ══════════════════════════════════════════ */
+    function AuthPage({ onLogin, toast }) {
+      const [tab, setTab] = useState('login');
+      const [role, setRole] = useState('CANDIDATE');
+      const [form, setForm] = useState({ email:'', password:'' });
+      const [loading, setLoading] = useState(false);
+      const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
+
+      const submit = async () => {
+        if (!form.email || !form.password) { toast('Vui lòng nhập email và mật khẩu.','error'); return; }
+        setLoading(true);
+        try {
+          if (tab==='login') {
+            const data = await api('POST','/api/auth/login',form);
+            onLogin(data); toast('Đăng nhập thành công!','success');
+          } else {
+            await api('POST','/api/auth/register',{...form,role});
+            toast('Đăng ký thành công! Vui lòng đăng nhập.','success');
+            setTab('login');
+          }
+        } catch(e) { toast(e.message,'error'); }
+        finally { setLoading(false); }
+      };
+
+      return (
+        <div className="auth-page">
+          <div className="auth-wrap fade-in">
+            <div className="auth-side">
+              <div className="auth-side-content">
+                <div className="auth-logo">
+                  <div className="auth-logo-icon">⚡</div>
+                  <span className="auth-logo-text">RecruitHub</span>
+                </div>
+                <h2>Tìm việc tốt hơn. Tuyển dụng nhanh hơn.</h2>
+                <p>Giao diện hiện đại, kết nối chính xác, theo dõi real-time.</p>
+                <div className="auth-features">
+                  <div className="auth-feature"><strong>🚀 Tìm việc nhanh</strong><span>Search thông minh, lọc theo kỹ năng.</span></div>
+                  <div className="auth-feature"><strong>📄 Quản lý CV</strong><span>Upload CV, apply 1 click.</span></div>
+                  <div className="auth-feature"><strong>🏢 Nhà tuyển dụng</strong><span>Đăng tin, xét duyệt hồ sơ.</span></div>
+                  <div className="auth-feature"><strong>📊 Dashboard</strong><span>Thống kê đẹp, dễ nhìn.</span></div>
+                </div>
+              </div>
+              <div className="auth-badges">
+                <span className="auth-badge">Spring Boot + JWT</span>
+                <span className="auth-badge">React CDN</span>
+                <span className="auth-badge">Single file</span>
+              </div>
+            </div>
+
+            <div className="auth-card">
+              <div style={{marginBottom:22}}>
+                <h3 style={{fontSize:24,fontWeight:900,marginBottom:6}}>{tab==='login'?'Chào mừng quay lại 👋':'Tạo tài khoản mới'}</h3>
+                <p style={{fontSize:13,color:'var(--text2)'}}>{tab==='login'?'Đăng nhập để truy cập bảng điều khiển của bạn.':'Đăng ký nhanh để bắt đầu sử dụng.'}</p>
+              </div>
+
+              <div className="auth-tabs">
+                <div className={`auth-tab ${tab==='login'?'active':''}`} onClick={()=>setTab('login')}>Đăng nhập</div>
+                <div className={`auth-tab ${tab==='register'?'active':''}`} onClick={()=>setTab('register')}>Đăng ký</div>
+              </div>
+
+              {tab==='register'&&(
+                <div className="role-select">
+                  {[['CANDIDATE','👤','Ứng viên'],['EMPLOYER','🏢','Nhà tuyển dụng']].map(([r,icon,label])=>(
+                    <div key={r} className={`role-opt ${role===r?'active':''}`} onClick={()=>setRole(r)}>
+                      <span className="role-icon">{icon}</span>{label}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="form-group">
+                <label className="form-label">Email</label>
+                <input className="form-input" type="email" placeholder="email@example.com" value={form.email} onChange={set('email')} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Mật khẩu</label>
+                <input className="form-input" type="password" placeholder="••••••••" value={form.password} onChange={set('password')} onKeyDown={e=>e.key==='Enter'&&submit()} />
+              </div>
+
+              <button className="btn btn-primary btn-full" onClick={submit} disabled={loading}>
+                {loading&&<span className="spinner"></span>}
+                {tab==='login'?'Đăng nhập ngay':'Tạo tài khoản'}
+              </button>
+              <p style={{fontSize:12,color:'var(--text3)',textAlign:'center',marginTop:14}}>JWT token được lưu localStorage sau khi đăng nhập.</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════
+       APP SHELL NAV
+    ══════════════════════════════════════════ */
+    const NAV = {
+      CANDIDATE: [
+        {key:'jobs',icon:'🔍',label:'Tìm việc'},
+        {key:'saved-jobs',icon:'❤️',label:'Đã lưu'},
+        {key:'my-apps',icon:'📋',label:'Đơn ứng tuyển'},
+        {key:'cvs',icon:'📄',label:'CV của tôi'},
+        {key:'c-profile',icon:'👤',label:'Hồ sơ'},
+      ],
+      EMPLOYER: [
+        {key:'e-jobs',icon:'💼',label:'Tin tuyển dụng'},
+        {key:'e-applications',icon:'📥',label:'Đơn ứng tuyển'},
+        {key:'e-profile',icon:'🏢',label:'Công ty'},
+      ],
+      ADMIN: [
+        {key:'dashboard',icon:'📊',label:'Dashboard'},
+        {key:'a-users',icon:'👥',label:'Người dùng'},
+        {key:'a-jobs',icon:'💼',label:'Tin đăng'},
+      ],
+    };
+
+    function Sidebar({ user, page, setPage, onLogout }) {
+      const nav = NAV[user.role]||[];
+      const initials = user.email?.charAt(0)?.toUpperCase()||'?';
+      return (
+        <aside className="sidebar">
+          <div className="sidebar-logo">
+            <div className="logo-icon" style={{width:34,height:34,fontSize:16}}>R</div>
+            <span className="sidebar-logo-text">Recruit<span>Hub</span></span>
+          </div>
+          <div className="sidebar-nav">
+            <div className="nav-section-label">Menu</div>
+            {nav.map(n=>(
+              <div key={n.key} className={`nav-item ${page===n.key?'active':''}`} onClick={()=>setPage(n.key)}>
+                <span className="icon">{n.icon}</span><span>{n.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="sidebar-footer">
+            <div className="user-chip">
+              <div className={`avatar ${user.role?.toLowerCase()}`}>{initials}</div>
+              <div className="user-info">
+                <div className="user-name">{user.email}</div>
+                <div className="user-role">{normalizeRole(user.role)}</div>
+              </div>
+            </div>
+            <button className="btn btn-ghost btn-full btn-sm" onClick={onLogout}>🚪 Đăng xuất</button>
+          </div>
+        </aside>
+      );
+    }
+
+    function Topbar({ auth, pageTitle, savedCount }) {
+      return (
+        <div className="topbar">
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <span className="crumb-chip" style={{background:'var(--primary-light)',color:'var(--primary)',borderColor:'rgba(0,87,255,.15)'}}>RecruitHub</span>
+            <span style={{color:'var(--text3)'}}>›</span>
+            <span className="crumb-chip">{pageTitle}</span>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            {auth.role==='CANDIDATE'&&<span className="crumb-chip">❤️ {savedCount}</span>}
+            <span className="crumb-chip">👋 {auth.email}</span>
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════
+       CANDIDATE PAGES
+    ══════════════════════════════════════════ */
+    function JobCard({ job, onOpen, onToggleSave, isSaved }) {
+      return (
+        <div className="job-card" onClick={()=>onOpen(job)}>
+          {isHotJob(job)&&<div className="job-hot">🔥 HOT</div>}
+          <div className="job-card-top">
+            <div className="company-logo">{(job.companyName||'C').charAt(0).toUpperCase()}</div>
+            <span className={`badge ${job.status==='ACTIVE'?'badge-green':job.status==='PENDING'?'badge-orange':'badge-red'}`}>{prettyStatus(job.status)}</span>
+          </div>
+          <div className="job-title">{job.title}</div>
+          <div className="company-name">{job.companyName||'Công ty chưa cập nhật'}</div>
+          <p className="job-desc">{job.description||'Chưa có mô tả.'}</p>
+          <div className="job-tags">
+            {job.location&&<span className="job-tag">📍 {job.location}</span>}
+            {job.salary&&<span className="job-tag">💰 {job.salary}</span>}
+            {job.jobType&&<span className="job-tag">⏰ {prettyJobType(job.jobType)}</span>}
+            {job.category&&<span className="job-tag">🏷 {job.category}</span>}
+          </div>
+          <div className="job-bottom">
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <span style={{width:7,height:7,borderRadius:'50%',background:'var(--green)',display:'inline-block'}}></span>
+              <span style={{fontSize:12,color:'var(--text3)',fontWeight:600}}>{job.createdAt?`Đăng ${formatDate(job.createdAt)}`:'Tin mới'}</span>
+            </div>
+            <div style={{display:'flex',gap:7}} onClick={e=>e.stopPropagation()}>
+              <button className="btn btn-primary btn-sm" onClick={()=>onOpen(job)}>Xem chi tiết</button>
+              <button className={`job-save-btn ${isSaved?'saved':''}`} onClick={()=>onToggleSave(job)}>{isSaved?'❤️':'🤍'}</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function JobSearch({ token, toast, savedJobs, setSavedJobs, myApps }) {
+      const [jobs,setJobs]=useState([]); const [loading,setLoading]=useState(true);
+      const [page,setPage]=useState(0); const [totalPages,setTotalPages]=useState(0); const [totalJobs,setTotalJobs]=useState(0);
+      const [keyword,setKeyword]=useState(''); const [location,setLocation]=useState(''); const [jobType,setJobType]=useState('');
+      const [selected,setSelected]=useState(null); const [applyModal,setApplyModal]=useState(false);
+      const [coverLetter,setCoverLetter]=useState(''); const [cvs,setCvs]=useState([]); const [cvId,setCvId]=useState('');
+      const [recentKeywords,setRecentKeywords]=useState(()=>readJson('recent_keywords',[]));
+
+      const load = async (opts={}) => {
+        setLoading(true);
+        try {
+          const fk=opts.keyword!==undefined?opts.keyword:keyword;
+          const fl=opts.location!==undefined?opts.location:location;
+          const fj=opts.jobType!==undefined?opts.jobType:jobType;
+          const currentPage=opts.page!==undefined?opts.page:page;
+
+          const p=new URLSearchParams();
+          if(fk)p.set('keyword',fk);
+          if(fl)p.set('location',fl);
+          if(fj)p.set('jobType',fj);
+          p.set('page',currentPage);
+          p.set('size','9');
+
+          const data=await api('GET',`/api/jobs/search?${p.toString()}`,null,token);
+          setJobs(data.content||[]);
+          setTotalPages(data.totalPages||0);
+          setTotalJobs(data.totalElements||0);
+
+          if(fk?.trim()){
+            const nx=[fk.trim(),...recentKeywords.filter(x=>x!==fk.trim())].slice(0,6);
+            setRecentKeywords(nx);
+            writeJson('recent_keywords',nx);
+          }
+        } catch(e){toast(e.message,'error');}
+        finally{setLoading(false);}
+      };
+
+      useEffect(()=>{load({page});},[page]);
+      useEffect(()=>{api('GET','/api/cvs',null,token).then(d=>setCvs(d||[])).catch(()=>{});},[]);
+      useEffect(()=>{
+        const t=setTimeout(()=>{
+          if(page!==0) setPage(0);
+          else load({page:0});
+        },450);
+        return()=>clearTimeout(t);
+      },[keyword,location,jobType]);
+
+      const toggleSave = job => {
+        const ex=savedJobs.some(j=>j.id===job.id);
+        const nx=ex?savedJobs.filter(j=>j.id!==job.id):[job,...savedJobs];
+        setSavedJobs(nx); writeJson('saved_jobs',nx);
+        toast(ex?'Đã bỏ lưu.':'Đã lưu công việc.','success');
+      };
+
+      const apply = async () => {
+        try {
+          await api('POST','/api/applications/apply',{jobId:selected.id,cvId:cvId||null,coverLetter},token);
+          toast('Nộp đơn thành công!','success'); setApplyModal(false); setSelected(null); setCoverLetter(''); setCvId('');
+        } catch(e){toast(e.message,'error');}
+      };
+
+      return (
+        <div className="fade-in">
+          <div className="page-header">
+            <div>
+              <div className="page-kicker">Ứng viên • Tìm việc</div>
+              <div className="page-title">Tìm kiếm việc làm phù hợp</div>
+              <p className="page-subtitle">Lọc theo vị trí, địa điểm, loại công việc và apply ngay.</p>
+            </div>
+          </div>
+
+          <div className="stat-grid">
+            {[
+              {icon:'💼',cls:'blue',v:totalJobs||jobs.length,l:'Kết quả tìm kiếm',n:'Tổng việc phù hợp'},
+              {icon:'❤️',cls:'pink',v:savedJobs.length,l:'Đã lưu',n:'Job yêu thích'},
+              {icon:'📋',cls:'green',v:myApps.length,l:'Đã ứng tuyển',n:'Đơn đã nộp'},
+              {icon:'🔥',cls:'orange',v:jobs.filter(isHotJob).length,l:'Job HOT',n:'Lương cao, nhiều đãi ngộ'},
+            ].map(s=>(
+              <div key={s.l} className="stat-card">
+                <div className={`stat-icon ${s.cls}`}>{s.icon}</div>
+                <div className="stat-value">{s.v}</div>
+                <div className="stat-label">{s.l}</div>
+                <div className="stat-note">{s.n}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="search-shell">
+            <div className="search-bar">
+              <div className="search-input-wrap">
+                <span className="search-icon">🔎</span>
+                <input className="form-input" placeholder="Vị trí, kỹ năng..." value={keyword} onChange={e=>setKeyword(e.target.value)} onKeyDown={e=>e.key==='Enter'&&load()} />
+              </div>
+              <div className="search-input-wrap" style={{flex:'.7'}}>
+                <span className="search-icon">📍</span>
+                <input className="form-input" placeholder="Địa điểm..." value={location} onChange={e=>setLocation(e.target.value)} style={{paddingLeft:34}} />
+              </div>
+              <div style={{minWidth:170}}>
+                <select className="form-select" value={jobType} onChange={e=>setJobType(e.target.value)}>
+                  <option value="">Tất cả loại việc</option>
+                  <option value="FULL_TIME">Full-time</option>
+                  <option value="PART_TIME">Part-time</option>
+                  <option value="REMOTE">Remote</option>
+                  <option value="INTERN">Internship</option>
+                </select>
+              </div>
+              <button className="btn btn-primary" onClick={()=>{if(page!==0)setPage(0);else load({page:0});}}>Tìm kiếm</button>
+              <button className="btn btn-ghost" onClick={()=>{setKeyword('');setLocation('');setJobType('');setPage(0);}}>Xóa lọc</button>
+            </div>
+            {recentKeywords.length>0&&(
+              <div className="recent-searches">
+                {recentKeywords.map((r,i)=><button key={i} className="recent-chip" onClick={()=>setKeyword(r)}>🔁 {r}</button>)}
+              </div>
+            )}
+          </div>
+
+          {loading?<LoadingSkeleton count={6}/>:jobs.length===0?
+            <EmptyState icon="💼" title="Không tìm thấy việc làm" desc="Thử đổi từ khóa hoặc mở rộng bộ lọc."/>:
+            <>
+              <div className="job-grid">{jobs.map(j=><JobCard key={j.id} job={j} onOpen={setSelected} onToggleSave={toggleSave} isSaved={savedJobs.some(x=>x.id===j.id)}/>)}</div>
+
+              {totalPages>1&&(
+                <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:8,marginTop:28,flexWrap:'wrap'}}>
+                  <button className="btn btn-outline btn-sm" disabled={page===0} onClick={()=>setPage(page-1)}>← Trước</button>
+
+                  {Array.from({length:totalPages}).map((_,i)=>(
+                    <button key={i} className={`btn btn-sm ${page===i?'btn-primary':'btn-ghost'}`} onClick={()=>setPage(i)}>
+                      {i+1}
+                    </button>
+                  ))}
+
+                  <button className="btn btn-outline btn-sm" disabled={page+1>=totalPages} onClick={()=>setPage(page+1)}>Sau →</button>
+                </div>
+              )}
+            </>
+          }
+
+          {selected&&(
+            <Modal title={selected.title} onClose={()=>setSelected(null)}>
+              <div className="company-head">
+                <div className="company-logo">{(selected.companyName||'C').charAt(0)}</div>
+                <div><div style={{fontWeight:800}}>{selected.companyName||'Chưa cập nhật'}</div><div style={{fontSize:12,color:'var(--text3)'}}>Chi tiết công việc</div></div>
+              </div>
+              <div className="pill-row" style={{marginBottom:16}}>
+                {selected.location&&<span className="badge badge-blue">📍 {selected.location}</span>}
+                {selected.salary&&<span className="badge badge-green">💰 {selected.salary}</span>}
+                {selected.jobType&&<span className="badge badge-gray">⏰ {prettyJobType(selected.jobType)}</span>}
+                <span className={`badge ${selected.status==='ACTIVE'?'badge-green':'badge-red'}`}>{prettyStatus(selected.status)}</span>
+              </div>
+              <div className="form-group"><div className="form-label">Mô tả công việc</div><div className="note-box">{selected.description||'Chưa có mô tả.'}</div></div>
+              {selected.requirements&&<div className="form-group"><div className="form-label">Yêu cầu</div><div className="note-box">{selected.requirements}</div></div>}
+              <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+                {selected.status==='ACTIVE'&&<button className="btn btn-primary" onClick={()=>setApplyModal(true)}>✉️ Nộp đơn ứng tuyển</button>}
+                <button className={`btn ${savedJobs.some(x=>x.id===selected.id)?'btn-danger':'btn-ghost'}`} onClick={()=>{
+                  const ex=savedJobs.some(j=>j.id===selected.id);
+                  const nx=ex?savedJobs.filter(j=>j.id!==selected.id):[selected,...savedJobs];
+                  setSavedJobs(nx); writeJson('saved_jobs',nx); toast(ex?'Đã bỏ lưu.':'Đã lưu.','success');
+                }}>{savedJobs.some(x=>x.id===selected.id)?'💔 Bỏ lưu':'❤️ Lưu'}</button>
+              </div>
+            </Modal>
+          )}
+
+          {applyModal&&selected&&(
+            <Modal title="Nộp đơn ứng tuyển" onClose={()=>setApplyModal(false)}>
+              <div className="form-group"><label className="form-label">Chọn CV</label>
+                <select className="form-select" value={cvId} onChange={e=>setCvId(e.target.value)}>
+                  <option value="">-- Không đính kèm CV --</option>
+                  {cvs.map(c=><option key={c.id} value={c.id}>{c.fileName}{c.isDefault?' (Mặc định)':''}</option>)}
+                </select>
+              </div>
+              <div className="form-group"><label className="form-label">Thư giới thiệu</label><textarea className="form-textarea" rows={4} value={coverLetter} onChange={e=>setCoverLetter(e.target.value)} placeholder="Viết thư giới thiệu..."/></div>
+              <div style={{display:'flex',gap:10}}><button className="btn btn-ghost" style={{flex:1}} onClick={()=>setApplyModal(false)}>Hủy</button><button className="btn btn-primary" style={{flex:1}} onClick={apply}>Gửi đơn</button></div>
+            </Modal>
+          )}
+        </div>
+      );
+    }
+
+    function SavedJobsPage({ savedJobs, setSavedJobs, setPage, toast }) {
+      const remove = id => { const nx=savedJobs.filter(j=>j.id!==id); setSavedJobs(nx); writeJson('saved_jobs',nx); toast('Đã bỏ lưu.','success'); };
+      return (
+        <div className="fade-in">
+          <div className="page-header">
+            <div><div className="page-kicker">Ứng viên • Đã lưu</div><div className="page-title">Công việc đã lưu</div><p className="page-subtitle">Lưu lại tin yêu thích để xem lại hoặc apply sau.</p></div>
+          </div>
+          {savedJobs.length===0?<EmptyState icon="❤️" title="Chưa lưu công việc nào" desc="Vào Tìm việc, bấm 🤍 để lưu lại."/>:(
+            <div className="job-grid">{savedJobs.map(j=>(
+              <div key={j.id} className="job-card">
+                {isHotJob(j)&&<div className="job-hot">🔥 HOT</div>}
+                <div className="job-card-top"><div className="company-logo">{(j.companyName||'C').charAt(0)}</div><span className="badge badge-green">{prettyStatus(j.status)}</span></div>
+                <div className="job-title">{j.title}</div><div className="company-name" style={{marginBottom:10}}>{j.companyName||'Chưa cập nhật'}</div>
+                <div className="job-tags">{j.location&&<span className="job-tag">📍 {j.location}</span>}{j.salary&&<span className="job-tag">💰 {j.salary}</span>}</div>
+                <div className="job-bottom">
+                  <button className="btn btn-ghost btn-sm" onClick={()=>setPage('jobs')}>Xem lại</button>
+                  <button className="btn btn-danger btn-sm" onClick={()=>remove(j.id)}>Bỏ lưu</button>
+                </div>
+              </div>
+            ))}</div>
+          )}
+        </div>
+      );
+    }
+
+    function MyApplications({ token, toast, onLoaded }) {
+      const [apps,setApps]=useState([]); const [loading,setLoading]=useState(true);
+      const load = async () => {
+        try { const d=await api('GET','/api/applications/my',null,token); setApps(d||[]); onLoaded?.(d||[]); }
+        catch(e){toast(e.message,'error');} finally{setLoading(false);}
+      };
+      const withdraw = async id => {
+        if(!confirm('Rút đơn này?'))return;
+        try{await api('DELETE',`/api/applications/${id}/withdraw`,null,token);toast('Đã rút đơn!','success');load();}
+        catch(e){toast(e.message,'error');}
+      };
+      useEffect(()=>{load();},[]);
+      return (
+        <div className="fade-in">
+          <div className="page-header"><div><div className="page-kicker">Ứng viên • Đơn ứng tuyển</div><div className="page-title">Theo dõi đơn ứng tuyển</div><p className="page-subtitle">Xem trạng thái xét duyệt và rút đơn khi cần.</p></div></div>
+          {loading?<LoadingSkeleton count={3}/>:apps.length===0?<EmptyState icon="📭" title="Chưa có đơn nào" desc="Vào Tìm việc và apply ngay."/>:(
+            <>
+              <div className="stat-grid">
+                {[
+                  {icon:'📋',cls:'blue',v:apps.length,l:'Tổng đơn',n:'Toàn bộ đã nộp'},
+                  {icon:'🕒',cls:'orange',v:apps.filter(a=>a.status==='PENDING').length,l:'Chờ duyệt',n:'Đang chờ phản hồi'},
+                  {icon:'✅',cls:'green',v:apps.filter(a=>a.status==='ACCEPTED').length,l:'Chấp nhận',n:'Đơn đã đạt'},
+                  {icon:'❌',cls:'pink',v:apps.filter(a=>a.status==='REJECTED').length,l:'Từ chối',n:'Chưa phù hợp'},
+                ].map(s=><div key={s.l} className="stat-card"><div className={`stat-icon ${s.cls}`}>{s.icon}</div><div className="stat-value">{s.v}</div><div className="stat-label">{s.l}</div><div className="stat-note">{s.n}</div></div>)}
+              </div>
+              <div className="card">
+                <div className="section-title"><h3>Danh sách đơn đã nộp</h3><div className="section-subtext">{apps.length} dòng</div></div>
+                <div className="table-wrap"><table>
+                  <thead><tr><th>Vị trí</th><th>Công ty</th><th>Ngày nộp</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead>
+                  <tbody>{apps.map(a=>(
+                    <tr key={a.id}>
+                      <td style={{color:'var(--text)',fontWeight:800}}>{a.jobTitle}</td>
+                      <td>{a.companyName||'—'}</td>
+                      <td className="t-mono">{formatDate(a.appliedAt)}</td>
+                      <td><span className={`badge ${a.status==='PENDING'?'badge-orange':a.status==='REVIEWING'?'badge-purple':a.status==='ACCEPTED'?'badge-green':'badge-red'}`}>{prettyStatus(a.status)}</span></td>
+                      <td style={{maxWidth:240}}><div style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.note||'—'}</div></td>
+                      <td>
+                    {a.status === 'PENDING' && (
+                      <button
+                        className="btn btn-danger btn-sm"
+                        onClick={() => withdraw(a.id)}
+                      >
+                        Rút đơn
+                      </button>
+                    )}
+
+                    {a.status === 'ACCEPTED' && (
+                      <button
+                        className="btn btn-danger btn-sm"
+                        onClick={() => rejectJobOffer(a.id, token)}
+                      >
+                        Từ chối công việc
+                      </button>
+                    )}
+
+                    {a.status !== 'PENDING' && a.status !== 'ACCEPTED' && (
+                      <span style={{color:'var(--text3)'}}>—</span>
+                    )}
+                  </td>
+                    </tr>
+                  ))}</tbody>
+                </table></div>
+              </div>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    function MyCvs({ token, toast }) {
+      const [cvs,setCvs]=useState([]); const [loading,setLoading]=useState(true); const [uploading,setUploading]=useState(false); const fileRef=useRef(null);
+      const load = async()=>{try{const d=await api('GET','/api/cvs',null,token);setCvs(d||[]);}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+      const upload = async e => {
+        const f=e.target.files[0]; if(!f)return; setUploading(true);
+        try{const fd=new FormData();fd.append('file',f);fd.append('isDefault',cvs.length===0?'true':'false');await apiForm('POST','/api/cvs/upload',fd,token);toast('Upload thành công!','success');load();}
+        catch(e){toast(e.message,'error');}finally{setUploading(false);e.target.value='';}
+      };
+      const setDefault = async id=>{try{await api('PATCH',`/api/cvs/${id}/set-default`,null,token);toast('Đã đặt mặc định!','success');load();}catch(e){toast(e.message,'error');}};
+      const del = async id=>{if(!confirm('Xóa CV này?'))return;try{await api('DELETE',`/api/cvs/${id}`,null,token);toast('Đã xóa!','success');load();}catch(e){toast(e.message,'error');}};
+      useEffect(()=>{load();},[]);
+      return (
+        <div className="fade-in">
+          <div className="page-header">
+            <div><div className="page-kicker">Ứng viên • CV</div><div className="page-title">Quản lý CV</div><p className="page-subtitle">Upload nhiều CV, chọn CV mặc định để apply nhanh hơn.</p></div>
+            <button className="btn btn-primary" onClick={()=>fileRef.current?.click()} disabled={uploading}>{uploading?'⏳ Đang upload...':'+ Upload CV'}</button>
+            <input ref={fileRef} type="file" accept=".pdf,.doc,.docx" style={{display:'none'}} onChange={upload}/>
+          </div>
+          {loading?<LoadingSkeleton count={3}/>:cvs.length===0?<EmptyState icon="📂" title="Chưa có CV nào" desc="Upload CV để apply nhanh hơn."/>:(
+            <div className="card">
+              <div className="section-title"><h3>Danh sách CV</h3><div className="section-subtext">{cvs.length} hồ sơ</div></div>
+              <div className="table-wrap"><table>
+                <thead><tr><th>Tên file</th><th>Loại</th><th>Ngày upload</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>{cvs.map(c=>(
+                  <tr key={c.id}>
+                    <td style={{color:'var(--text)',fontWeight:700}}>📎 {c.fileName}</td>
+                    <td className="t-mono">{c.fileType?.split('/')[1]?.toUpperCase()||'—'}</td>
+                    <td className="t-mono">{formatDate(c.uploadedAt)}</td>
+                    <td>{c.isDefault?<span className="badge badge-green">✓ Mặc định</span>:<span className="badge badge-gray">Phụ</span>}</td>
+                    <td><div style={{display:'flex',gap:8}}>{!c.isDefault&&<button className="btn btn-ghost btn-sm" onClick={()=>setDefault(c.id)}>Đặt mặc định</button>}<button className="btn btn-danger btn-sm" onClick={()=>del(c.id)}>Xóa</button></div></td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function CandidateProfile({ token, toast }) {
+      const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [form,setForm]=useState({});
+      useEffect(()=>{api('GET','/api/profile/candidate',null,token).then(d=>{setForm(d||{});setLoading(false);}).catch(e=>{toast(e.message,'error');setLoading(false);});},[]);
+      const save = async()=>{setSaving(true);try{await api('PUT','/api/profile/candidate',form,token);toast('Cập nhật thành công!','success');}catch(e){toast(e.message,'error');}finally{setSaving(false);}};
+      const set = k=>e=>setForm(f=>({...f,[k]:e.target.value}));
+      if(loading)return <LoadingSkeleton count={2}/>;
+      return (
+        <div className="fade-in">
+          <div className="page-header"><div><div className="page-kicker">Ứng viên • Hồ sơ</div><div className="page-title">Hồ sơ cá nhân</div><p className="page-subtitle">Bổ sung thông tin để tăng tỉ lệ nhà tuyển dụng phản hồi.</p></div></div>
+          <div className="card" style={{maxWidth:820}}>
+            <div className="section-title"><h3>Thông tin cơ bản</h3></div>
+            <div className="form-grid">
+              <div className="form-group"><label className="form-label">Họ tên</label><input className="form-input" value={form.fullName||''} onChange={set('fullName')}/></div>
+              <div className="form-group"><label className="form-label">Số điện thoại</label><input className="form-input" value={form.phone||''} onChange={set('phone')}/></div>
+            </div>
+            <div className="form-group"><label className="form-label">Địa chỉ</label><input className="form-input" value={form.address||''} onChange={set('address')}/></div>
+            <div className="form-group"><label className="form-label">Giới thiệu bản thân</label><textarea className="form-textarea" value={form.bio||''} onChange={set('bio')}/></div>
+            <div className="form-group"><label className="form-label">Kỹ năng</label><textarea className="form-textarea" rows={3} value={form.skills||''} onChange={set('skills')} placeholder="Java, React, Python..."/></div>
+            <div className="form-grid">
+              <div className="form-group"><label className="form-label">Kinh nghiệm</label><textarea className="form-textarea" rows={3} value={form.experience||''} onChange={set('experience')}/></div>
+              <div className="form-group"><label className="form-label">Học vấn</label><textarea className="form-textarea" rows={3} value={form.education||''} onChange={set('education')}/></div>
+            </div>
+            <button className="btn btn-primary" onClick={save} disabled={saving}>{saving?'⏳ Đang lưu...':'💾 Lưu thay đổi'}</button>
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════
+       EMPLOYER PAGES
+    ══════════════════════════════════════════ */
+    function EmployerJobs({ token, toast }) {
+      const [jobs,setJobs]=useState([]); const [loading,setLoading]=useState(true); const [modal,setModal]=useState(false); const [editing,setEditing]=useState(null);
+      const blank = {title:'',description:'',requirements:'',location:'',salary:'',jobType:'FULL_TIME',category:''};
+      const [form,setForm]=useState(blank);
+      const load=async()=>{try{const d=await api('GET','/api/jobs/my-jobs',null,token);setJobs(d||[]);}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+      useEffect(()=>{load();},[]);
+      const openCreate=()=>{setEditing(null);setForm(blank);setModal(true);};
+      const openEdit=j=>{setEditing(j);setForm({title:j.title||'',description:j.description||'',requirements:j.requirements||'',location:j.location||'',salary:j.salary||'',jobType:j.jobType||'FULL_TIME',category:j.category||''});setModal(true);};
+      const save=async()=>{
+        if(!form.title||!form.description){toast('Tiêu đề và mô tả là bắt buộc.','error');return;}
+        try{editing?await api('PUT',`/api/jobs/${editing.id}`,form,token):await api('POST','/api/jobs',form,token);toast(editing?'Cập nhật thành công!':'Đăng tin thành công!','success');setModal(false);load();}
+        catch(e){toast(e.message,'error');}
+      };
+      const closeJob=async id=>{try{await api('PATCH',`/api/jobs/${id}/close`,null,token);toast('Đã đóng!','success');load();}catch(e){toast(e.message,'error');}};
+      const del=async id=>{if(!confirm('Xóa tin này?'))return;try{await api('DELETE',`/api/jobs/${id}`,null,token);toast('Đã xóa!','success');load();}catch(e){toast(e.message,'error');}};
+      const set=k=>e=>setForm(f=>({...f,[k]:e.target.value}));
+      return (
+        <div className="fade-in">
+          <div className="page-header">
+            <div><div className="page-kicker">Employer • Tin tuyển dụng</div><div className="page-title">Quản lý tin đăng</div><p className="page-subtitle">Tạo, chỉnh sửa và quản lý các tin tuyển dụng.</p></div>
+            <button className="btn btn-primary" onClick={openCreate}>+ Đăng tin mới</button>
+          </div>
+          <div className="stat-grid">
+            {[{icon:'📢',cls:'blue',v:jobs.length,l:'Tổng tin',n:'Tất cả công việc'},{icon:'✅',cls:'green',v:jobs.filter(j=>j.status==='ACTIVE').length,l:'Đang mở',n:'Đang nhận hồ sơ'},{icon:'🕒',cls:'orange',v:jobs.filter(j=>j.status==='PENDING').length,l:'Chờ duyệt',n:'Đang xét duyệt'},{icon:'🔒',cls:'pink',v:jobs.filter(j=>j.status==='CLOSED').length,l:'Đã đóng',n:'Không nhận HS'}].map(s=>(
+              <div key={s.l} className="stat-card"><div className={`stat-icon ${s.cls}`}>{s.icon}</div><div className="stat-value">{s.v}</div><div className="stat-label">{s.l}</div><div className="stat-note">{s.n}</div></div>
+            ))}
+          </div>
+          {loading?<LoadingSkeleton count={3}/>:jobs.length===0?<EmptyState icon="💼" title="Chưa có tin nào" desc="Bấm Đăng tin mới để bắt đầu."/>:(
+            <div className="card">
+              <div className="section-title"><h3>Danh sách công việc</h3><div className="section-subtext">{jobs.length} tin</div></div>
+              <div className="table-wrap"><table>
+                <thead><tr><th>Tiêu đề</th><th>Địa điểm</th><th>Lương</th><th>Loại</th><th>Trạng thái</th><th>Ngày đăng</th><th></th></tr></thead>
+                <tbody>{jobs.map(j=>(
+                  <tr key={j.id}>
+                    <td style={{color:'var(--text)',fontWeight:800}}>{j.title}</td><td>{j.location||'—'}</td><td>{j.salary||'—'}</td><td>{prettyJobType(j.jobType)}</td>
+                    <td><span className={`badge ${j.status==='ACTIVE'?'badge-green':j.status==='PENDING'?'badge-orange':'badge-red'}`}>{prettyStatus(j.status)}</span></td>
+                    <td className="t-mono">{formatDate(j.createdAt)}</td>
+                    <td><div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+                      <button className="btn btn-ghost btn-sm" onClick={()=>openEdit(j)}>✏️ Sửa</button>
+                      {j.status==='ACTIVE'&&<button className="btn btn-danger btn-sm" onClick={()=>closeJob(j.id)}>Đóng</button>}
+                      <button className="btn btn-danger btn-sm" onClick={()=>del(j.id)}>🗑</button>
+                    </div></td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+            </div>
+          )}
+          {modal&&(
+            <Modal title={editing?'Chỉnh sửa tin':'Đăng tin mới'} onClose={()=>setModal(false)}>
+              <div className="form-group"><label className="form-label">Tiêu đề *</label><input className="form-input" value={form.title} onChange={set('title')}/></div>
+              <div className="form-group"><label className="form-label">Mô tả *</label><textarea className="form-textarea" rows={4} value={form.description} onChange={set('description')}/></div>
+              <div className="form-group"><label className="form-label">Yêu cầu</label><textarea className="form-textarea" rows={3} value={form.requirements} onChange={set('requirements')}/></div>
+              <div className="form-grid">
+                <div className="form-group"><label className="form-label">Địa điểm</label><input className="form-input" value={form.location} onChange={set('location')}/></div>
+                <div className="form-group"><label className="form-label">Mức lương</label><input className="form-input" value={form.salary} onChange={set('salary')} placeholder="10-15 triệu"/></div>
+              </div>
+              <div className="form-grid">
+                <div className="form-group"><label className="form-label">Loại công việc</label><select className="form-select" value={form.jobType} onChange={set('jobType')}><option value="FULL_TIME">Full-time</option><option value="PART_TIME">Part-time</option><option value="REMOTE">Remote</option><option value="INTERN">Internship</option></select></div>
+                <div className="form-group"><label className="form-label">Danh mục</label><input className="form-input" value={form.category} onChange={set('category')} placeholder="IT, Marketing..."/></div>
+              </div>
+              <div style={{display:'flex',gap:10}}><button className="btn btn-ghost" style={{flex:1}} onClick={()=>setModal(false)}>Hủy</button><button className="btn btn-primary" style={{flex:1}} onClick={save}>💾 Lưu</button></div>
+            </Modal>
+          )}
+        </div>
+      );
+    }
+
+    function EmployerApplications({ token, toast }) {
+      const [jobs,setJobs]=useState([]); const [selectedJob,setSelectedJob]=useState(null); const [apps,setApps]=useState([]); const [loading,setLoading]=useState(false);
+      useEffect(()=>{api('GET','/api/jobs/my-jobs',null,token).then(setJobs).catch(()=>{});},[]);
+      const loadApps=async job=>{setSelectedJob(job);setLoading(true);try{const d=await api('GET',`/api/applications/job/${job.id}`,null,token);setApps(d||[]);}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+      const updateStatus=async(id,status)=>{try{await api('PATCH',`/api/applications/${id}/status`,{status},token);toast('Đã cập nhật!','success');if(selectedJob)loadApps(selectedJob);}catch(e){toast(e.message,'error');}};
+      return (
+        <div className="fade-in">
+          <div className="page-header"><div><div className="page-kicker">Employer • Ứng viên</div><div className="page-title">Quản lý đơn ứng tuyển</div><p className="page-subtitle">Chọn tin để xem ứng viên và cập nhật trạng thái.</p></div></div>
+          <div className="split-layout">
+            <div className="card" style={{padding:16}}>
+              <div className="section-title"><h3>Chọn công việc</h3><div className="section-subtext">{jobs.length} tin</div></div>
+              {jobs.length===0?<p style={{fontSize:13,color:'var(--text3)'}}>Chưa có tin tuyển dụng.</p>:(
+                <div className="list-box">{jobs.map(j=><div key={j.id} className={`list-item ${selectedJob?.id===j.id?'active':''}`} onClick={()=>loadApps(j)}>{j.title}</div>)}</div>
+              )}
+            </div>
+            <div>
+              {!selectedJob?<EmptyState icon="👈" title="Chọn một tin tuyển dụng" desc="Danh sách ứng viên sẽ hiển thị tại đây."/>:
+              loading?<LoadingSkeleton count={2}/>:apps.length===0?<EmptyState icon="📭" title="Chưa có ứng viên" desc={`Chưa có hồ sơ ứng tuyển "${selectedJob.title}".`}/>:(
+                <div className="card">
+                  <div className="section-title"><h3>Ứng viên: {selectedJob.title}</h3><div className="section-subtext">{apps.length} hồ sơ</div></div>
+                  <div className="table-wrap"><table>
+                    <thead><tr><th>Ứng viên</th><th>Email</th><th>CV</th><th>Ngày nộp</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+                    <tbody>{apps.map(a=>(
+                      <tr key={a.id}>
+                        <td style={{color:'var(--text)',fontWeight:800}}>{a.candidateName||'—'}</td><td>{a.candidateEmail}</td><td>{a.cvFileName||'—'}</td>
+                        <td className="t-mono">{formatDate(a.appliedAt)}</td>
+                        <td><span className={`badge ${a.status==='PENDING'?'badge-orange':a.status==='REVIEWING'?'badge-purple':a.status==='ACCEPTED'?'badge-green':'badge-red'}`}>{prettyStatus(a.status)}</span></td>
+                       <td>
+                            <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+
+                              {a.status!=='ACCEPTED'&&
+                                <button
+                                  className="btn btn-success btn-sm"
+                                  onClick={()=>updateStatus(a.id,'ACCEPTED')}
+                                >
+                                  ✓ Accept
+                                </button>
+                              }
+
+                              {a.status!=='REJECTED'&&
+                                <button
+                                  className="btn btn-danger btn-sm"
+                                  onClick={()=>updateStatus(a.id,'REJECTED')}
+                                >
+                                  ✕ Reject
+                                </button>
+                              }
+
+                              {a.status==='PENDING'&&
+                                <button
+                                  className="btn btn-ghost btn-sm"
+                                  onClick={()=>updateStatus(a.id,'REVIEWING')}
+                                >
+                                  👁 Review
+                                </button>
+                              }
+
+                              <button
+                                className="btn btn-sm btn-outline"
+                                onClick={() => reviewCv(a)}
+                              >
+                                📄 Review CV
+                              </button>
+
+                            </div>
+                          </td>
+                      </tr>
+                    ))}</tbody>
+                  </table></div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function EmployerProfilePage({ token, toast }) {
+      const [form,setForm]=useState({}); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false);
+      useEffect(()=>{api('GET','/api/profile/employer',null,token).then(d=>{setForm(d||{});setLoading(false);}).catch(e=>{toast(e.message,'error');setLoading(false);});},[]);
+      const save=async()=>{setSaving(true);try{await api('PUT','/api/profile/employer',form,token);toast('Đã cập nhật!','success');}catch(e){toast(e.message,'error');}finally{setSaving(false);}};
+      const set=k=>e=>setForm(f=>({...f,[k]:e.target.value}));
+      if(loading)return <LoadingSkeleton count={2}/>;
+      return (
+        <div className="fade-in">
+          <div className="page-header"><div><div className="page-kicker">Employer • Company</div><div className="page-title">Thông tin công ty</div><p className="page-subtitle">Hoàn thiện hồ sơ doanh nghiệp để thu hút ứng viên tốt.</p></div></div>
+          <div className="card" style={{maxWidth:820}}>
+            <div className="form-grid">
+              <div className="form-group"><label className="form-label">Tên công ty</label><input className="form-input" value={form.companyName||''} onChange={set('companyName')}/></div>
+              <div className="form-group"><label className="form-label">Lĩnh vực</label><input className="form-input" value={form.industry||''} onChange={set('industry')}/></div>
+            </div>
+            <div className="form-group"><label className="form-label">Mô tả công ty</label><textarea className="form-textarea" rows={4} value={form.companyDescription||''} onChange={set('companyDescription')}/></div>
+            <div className="form-grid">
+              <div className="form-group"><label className="form-label">Website</label><input className="form-input" value={form.website||''} onChange={set('website')} placeholder="https://..."/></div>
+              <div className="form-group"><label className="form-label">Số điện thoại</label><input className="form-input" value={form.phone||''} onChange={set('phone')}/></div>
+            </div>
+            <div className="form-group"><label className="form-label">Địa chỉ</label><input className="form-input" value={form.address||''} onChange={set('address')}/></div>
+            <button className="btn btn-primary" onClick={save} disabled={saving}>{saving?'⏳ Đang lưu...':'💾 Lưu thay đổi'}</button>
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════
+       ADMIN PAGES
+    ══════════════════════════════════════════ */
+    function AdminDashboard({ token, toast }) {
+      const [fromDate,setFromDate] = useState('');
+      const [toDate,setToDate] = useState('');
+      const [jobStats,setJobStats] = useState(null);
+      const [stats,setStats]=useState(null);
+      const filterJobStats = async () => {
+  if (!fromDate || !toDate) {
+    toast('Vui lòng chọn đủ từ ngày và đến ngày', 'error');
+    return;
+  }
+
+  try {
+    const data = await api(
+      'GET',
+      `/api/admin/job-statistics?from=${fromDate}&to=${toDate}`,
+      null,
+      token
+    );
+
+    setJobStats(data);
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+};
+      useEffect(()=>{api('GET','/api/admin/dashboard',null,token).then(setStats).catch(e=>toast(e.message,'error'));},[]);
+      if(!stats)return <LoadingSkeleton count={3}/>;
+      return (
+        <div className="fade-in">
+          <div className="page-header"><div><div className="page-kicker">Admin • Dashboard</div><div className="page-title">Tổng quan hệ thống</div><p className="page-subtitle">Theo dõi hoạt động toàn nền tảng.</p></div></div>
+          <div className="stat-grid">
+            <div className="stat-card"><div className="stat-icon blue">👥</div><div className="stat-value">{stats.totalUsers??0}</div><div className="stat-label">Tổng người dùng</div><div className="stat-note">Admin, employer, candidate</div></div>
+            <div className="stat-card"><div className="stat-icon pink">💼</div><div className="stat-value">{stats.totalJobs??0}</div><div className="stat-label">Tổng tin đăng</div><div className="stat-note">Toàn bộ công việc</div></div>
+            <div className="stat-card"><div className="stat-icon green">✅</div><div className="stat-value">{stats.activeJobs??0}</div><div className="stat-label">Tin đang mở</div><div className="stat-note">Đang hiển thị cho ứng viên</div></div>
+          </div>
+          <div className="card" style={{marginBottom:24}}>
+  <div className="section-title">
+    <h3>📊 Thống kê công việc theo thời gian</h3>
+    <div className="section-subtext">Lọc tin đã đăng và đã đóng</div>
+  </div>
+
+  <div className="form-grid">
+    <div className="form-group">
+      <label className="form-label">Từ ngày</label>
+      <input
+        type="date"
+        className="form-input"
+        value={fromDate}
+        onChange={e=>setFromDate(e.target.value)}
+      />
+    </div>
+
+    <div className="form-group">
+      <label className="form-label">Đến ngày</label>
+      <input
+        type="date"
+        className="form-input"
+        value={toDate}
+        onChange={e=>setToDate(e.target.value)}
+      />
+    </div>
+  </div>
+
+  <button className="btn btn-primary" onClick={filterJobStats}>
+    Lọc thống kê
+  </button>
+
+  {jobStats && (
+    <div style={{marginTop:20}}>
+<div
+  style={{
+    display:'grid',
+    gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',
+    gap:16,
+    marginBottom:24
+  }}
+>
+  <div className="stat-card">
+    <div className="stat-icon blue">📌</div>
+    <div className="stat-value" style={{color:'#2563eb'}}>
+      {jobStats.totalPosted}
+    </div>
+    <div className="stat-label">Tin đã đăng</div>
+    <div className="stat-note">Trong khoảng thời gian đã chọn</div>
+  </div>
+
+  <div className="stat-card">
+    <div className="stat-icon orange">🔒</div>
+    <div className="stat-value" style={{color:'#dc2626'}}>
+      {jobStats.totalClosed}
+    </div>
+    <div className="stat-label">Tin đã đóng</div>
+    <div className="stat-note">Tin đã chuyển trạng thái đóng</div>
+  </div>
+
+  <div className="stat-card">
+    <div className="stat-icon green">📈</div>
+    <div className="stat-value" style={{color:'#059669'}}>
+      {jobStats.totalPosted === 0 ? 0 : Math.round((jobStats.activeJobs / jobStats.totalPosted) * 100)}%
+    </div>
+    <div className="stat-label">Tỷ lệ tin đang mở</div>
+    <div className="stat-note">So với tổng tin đã đăng</div>
+  </div>
+</div>
+
+     </div>
+  )}
+</div>
+          <div className="card"><div className="section-title"><h3>Gợi ý thao tác</h3></div><div className="note-box">Dùng menu bên trái để quản lý người dùng hoặc kiểm duyệt tin tuyển dụng.</div></div>
+        </div>
+      );
+    }
+
+    function AdminUsers({ token, toast }) {
+      const [users,setUsers]=useState([]); const [loading,setLoading]=useState(true);
+      const load=async()=>{try{const d=await api('GET','/api/admin/users?size=50',null,token);setUsers(d.content||[]);}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+      const toggle=async id=>{try{await api('PATCH',`/api/admin/users/${id}/toggle-status`,null,token);toast('Đã cập nhật!','success');load();}catch(e){toast(e.message,'error');}};
+      const del=async id=>{if(!confirm('Xóa user này?'))return;try{await api('DELETE',`/api/admin/users/${id}`,null,token);toast('Đã xóa!','success');load();}catch(e){toast(e.message,'error');}};
+      useEffect(()=>{load();},[]);
+      if(loading)return <LoadingSkeleton count={3}/>;
+      return (
+        <div className="fade-in">
+          <div className="page-header"><div><div className="page-kicker">Admin • Users</div><div className="page-title">Quản lý người dùng</div><p className="page-subtitle">Khóa/mở tài khoản và xóa tài khoản không cần thiết.</p></div></div>
+          <div className="card">
+            <div className="section-title"><h3>Danh sách người dùng</h3><div className="section-subtext">{users.length} người</div></div>
+            <div className="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead>
+              <tbody>{users.map(u=>(
+                <tr key={u.id}>
+                  <td className="t-mono" style={{color:'var(--text3)'}}>#{u.id}</td>
+                  <td style={{color:'var(--text)',fontWeight:700}}>{u.email}</td>
+                  <td><span className={`badge ${u.role==='ADMIN'?'badge-red':u.role==='EMPLOYER'?'badge-purple':'badge-green'}`}>{u.role}</span></td>
+                  <td><span className={`badge ${u.enabled?'badge-green':'badge-red'}`}>{u.enabled?'Hoạt động':'Bị khóa'}</span></td>
+                  <td className="t-mono">{formatDate(u.createdAt)}</td>
+                  <td><div style={{display:'flex',gap:8}}>
+                    <button className={`btn btn-sm ${u.enabled?'btn-danger':'btn-success'}`} onClick={()=>toggle(u.id)}>{u.enabled?'🔒 Khóa':'🔓 Mở'}</button>
+                    {u.role!=='ADMIN'&&<button className="btn btn-danger btn-sm" onClick={()=>del(u.id)}>🗑</button>}
+                  </div></td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          </div>
+        </div>
+      );
+    }
+
+    function AdminJobs({ token, toast }) {
+      const [jobs,setJobs]=useState([]);const [loading,setLoading]=useState(true);const [statusFilter,setStatusFilter]=useState('ALL');
+      const load=async()=>{try{const d=await api('GET','/api/admin/jobs?size=100',null,token);setJobs(d.content||[]);}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+      const approve=async id=>{try{await api('PATCH',`/api/admin/jobs/${id}/approve`,null,token);toast('Đã duyệt!','success');load();}catch(e){toast(e.message,'error');}};
+      const reject=async id=>{try{await api('PATCH',`/api/admin/jobs/${id}/reject`,null,token);toast('Đã từ chối!','success');load();}catch(e){toast(e.message,'error');}};
+      useEffect(()=>{load();},[]);
+      if(loading)return <LoadingSkeleton count={3}/>;
+      const filteredJobs = jobs.filter(j =>statusFilter === 'ALL' || j.status === statusFilter);
+      return (
+        <div className="fade-in">
+          <div className="page-header"><div><div className="page-kicker">Admin • Jobs</div><div className="page-title">Kiểm duyệt tin tuyển dụng</div><p className="page-subtitle">Xét duyệt hoặc từ chối tin đăng.</p></div></div>
+          <div className="card">
+            <div className="section-title">
+  <h3>Danh sách tin đăng</h3>
+
+  <div style={{display:'flex',alignItems:'center',gap:10}}>
+    <select
+      className="form-select"
+      style={{width:180}}
+      value={statusFilter}
+      onChange={e=>setStatusFilter(e.target.value)}
+    >
+      <option value="ALL">Tất cả</option>
+      <option value="ACTIVE">Đang mở</option>
+      <option value="CLOSED">Đã đóng</option>
+    </select>
+
+    <div className="section-subtext">
+      {filteredJobs.length} tin
+    </div>
+  </div>
+</div>
+            <div className="table-wrap"><table>
+              <thead><tr><th>Tiêu đề</th><th>Công ty</th><th>Địa điểm</th><th>Trạng thái</th><th>Ngày đăng</th><th></th></tr></thead>
+              <tbody>{filteredJobs.map(j=>(
+                <tr key={j.id}>
+                  <td style={{color:'var(--text)',fontWeight:800}}>{j.title}</td><td>{j.companyName||'—'}</td><td>{j.location||'—'}</td>
+                  <td><span className={`badge ${j.status==='ACTIVE'?'badge-green':j.status==='PENDING'?'badge-orange':'badge-red'}`}>{prettyStatus(j.status)}</span></td>
+                  <td className="t-mono">{formatDate(j.createdAt)}</td>
+                  <td><div style={{display:'flex',gap:6}}>
+                    {j.status!=='ACTIVE'&&<button className="btn btn-success btn-sm" onClick={()=>approve(j.id)}>✓ Duyệt</button>}
+                    {j.status!=='CLOSED'&&<button className="btn btn-danger btn-sm" onClick={()=>reject(j.id)}>✕ Từ chối</button>}
+                  </div></td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════
+       ROOT APP
+    ══════════════════════════════════════════ */
+    function App() {
+      const [auth,setAuth]=useState(()=>{try{return JSON.parse(localStorage.getItem('auth_user'));}catch{return null;}});
+      const [view,setView]=useState('home'); // 'home' | 'auth'
+      const [page,setPage]=useState(()=>{const r=auth?.role;return r==='ADMIN'?'dashboard':r==='EMPLOYER'?'e-jobs':'jobs';});
+      const [toasts,setToasts]=useState([]);
+      const [savedJobs,setSavedJobs]=useState(()=>readJson('saved_jobs',[]));
+      const [myAppsCache,setMyAppsCache]=useState([]);
+
+      const toast=(msg,type='success')=>{
+        const id=`${Date.now()}_${Math.random()}`;
+        setToasts(t=>[...t,{id,msg,type}]);
+        setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3200);
+      };
+
+      const login=data=>{localStorage.setItem('auth_user',JSON.stringify(data));setAuth(data);setView('app');
+        if(data.role==='ADMIN')setPage('dashboard');else if(data.role==='EMPLOYER')setPage('e-jobs');else setPage('jobs');};
+      const logout=()=>{localStorage.removeItem('auth_user');setAuth(null);setView('home');};
+
+      useEffect(()=>{writeJson('saved_jobs',savedJobs);},[savedJobs]);
+
+      if(!auth){
+        return (
+          <>
+            {view==='home'
+              ? <HomePage goLogin={()=>setView('auth')}/>
+              : <AuthPage onLogin={login} toast={toast}/>
+            }
+            <Toast toasts={toasts}/>
+          </>
+        );
+      }
+
+      const pageTitles={jobs:'Tìm việc','saved-jobs':'Đã lưu','my-apps':'Đơn ứng tuyển',cvs:'CV của tôi','c-profile':'Hồ sơ','e-jobs':'Tin tuyển dụng','e-applications':'Đơn ứng tuyển','e-profile':'Thông tin công ty',dashboard:'Dashboard','a-users':'Người dùng','a-jobs':'Tin đăng'};
+
+      const PAGES={
+        'jobs':<JobSearch token={auth.token} toast={toast} savedJobs={savedJobs} setSavedJobs={setSavedJobs} myApps={myAppsCache}/>,
+        'saved-jobs':<SavedJobsPage savedJobs={savedJobs} setSavedJobs={setSavedJobs} setPage={setPage} toast={toast}/>,
+        'my-apps':<MyApplications token={auth.token} toast={toast} onLoaded={setMyAppsCache}/>,
+        'cvs':<MyCvs token={auth.token} toast={toast}/>,
+        'c-profile':<CandidateProfile token={auth.token} toast={toast}/>,
+        'e-jobs':<EmployerJobs token={auth.token} toast={toast}/>,
+        'e-applications':<EmployerApplications token={auth.token} toast={toast}/>,
+        'e-profile':<EmployerProfilePage token={auth.token} toast={toast}/>,
+        'dashboard':<AdminDashboard token={auth.token} toast={toast}/>,
+        'a-users':<AdminUsers token={auth.token} toast={toast}/>,
+        'a-jobs':<AdminJobs token={auth.token} toast={toast}/>,
+      };
+
+      return (
+        <div className="app-layout">
+          <Sidebar user={auth} page={page} setPage={setPage} onLogout={logout}/>
+          <div className="main-shell">
+            <Topbar auth={auth} pageTitle={pageTitles[page]||'RecruitHub'} savedCount={savedJobs.length}/>
+            <div className="main-content">
+              {PAGES[page]||<EmptyState icon="🔧" title="Trang đang phát triển" desc="Module này chưa được gắn vào giao diện."/>}
+            </div>
+          </div>
+          <Toast toasts={toasts}/>
+        </div>
+      );
+    }
+    
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+  
+</body>
+</html>
